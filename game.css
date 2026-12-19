@@ -373,3 +373,18 @@ body.playing #btnDash{bottom:99px}body.playing #btnAtk{right:98px}
 }
 body.playing:not(.training):not(.replay16):not(.hub16) #routeName.visible{display:block!important;top:calc(44px + env(safe-area-inset-top));font:700 clamp(11px,2.65vmin,15px) system-ui;padding:3px 21px;border:none;background:linear-gradient(90deg,transparent,#081428d4 23%,#081428d4 77%,transparent);text-shadow:0 1px 3px #11132b}
 @media(max-width:580px){body.playing:not(.training):not(.replay16):not(.hub16) #routeName.visible{top:73px}}
+/* Gravity is a separate hold gesture, unlocked in the Hanging City. */
+body:not(.hasPull) #wrap #btnPull.btn{display:none!important;visibility:hidden!important}
+#btnPull{right:calc(clamp(59px,18vmin,77px) + 39px + env(safe-area-inset-right));bottom:calc(clamp(59px,18vmin,77px) + 35px + env(safe-area-inset-bottom));width:clamp(53px,15.5vmin,64px);height:clamp(53px,15.5vmin,64px);background:radial-gradient(ellipse at 38% 15%,#276b70ee,#081629ed 70%);border:1px solid #9dffdc;color:#7dffcf;box-shadow:inset 0 0 0 2px #93fdd347,0 3px 12px #0007}
+#btnPull::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#74ffe0 var(--gravity,0deg),#aabfdb4a 0);-webkit-mask:radial-gradient(closest-side,transparent 89%,black 91%);mask:radial-gradient(closest-side,transparent 89%,black 91%);pointer-events:none}
+#btnPull.loading{box-shadow:0 0 15px #56ffc6,inset 0 0 11px #53edbd90}
+#btnPull.primed{color:white;background:radial-gradient(ellipse at 38% 25%,#25bf99,#123449 75%)}
+#btnPull.primed::before{filter:brightness(1.4)}
+#btnPull.primed svg{transform:rotate(90deg)}
+#btnPull.primed small{color:#ecfff8}
+@media(pointer:fine){body.playing #btnPull{bottom:110px;right:110px}}
+#btnPull.btn{background:radial-gradient(ellipse at 38% 15%,#226364ef,#081629ef 70%)!important;border-color:#83ffd8!important}
+#btnPull>svg{color:#8affe0;filter:drop-shadow(0 0 4px #15efbe)}
+#btnPull.loading{box-shadow:0 0 15px #56ffc6,inset 0 0 11px #53edbd90!important}
+#btnPull.primed{background:radial-gradient(ellipse at 38% 25%,#26b99c,#0b3149 75%)!important}
+#btnPull.primed>svg{color:#fff}

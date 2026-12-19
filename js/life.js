@@ -29,6 +29,7 @@ const LivingWorld=(()=>{
   }
   if(parts.length>96)parts.splice(0,parts.length-96)
  }
+ function cityLift(){return inCity&&City.gravity}
  function step(dt){
   wind*=Math.exp(-dt*1.8);storm*=Math.exp(-dt*4.6);sweep*=Math.exp(-dt*4);
   if(gustReduced)return;
@@ -40,7 +41,7 @@ const LivingWorld=(()=>{
   for(const [i,v] of lamps){
    if(time-v.seen>1){lamps.delete(i);continue}
    const delta=v.x-(P.x+17-camX),push=Math.exp(-Math.abs(delta)*.008);
-   const lift=atkCharging?clamp(atkCharge/.7,0,1):0;
+   const lift=cityLift()|| (atkCharging?clamp(atkCharge/.7,0,1):0);
    const drive=.42*sin(time*1.53+i)-wind*3+push*(lift*Math.sign(delta)*2.4-(P.dash?P.face*9:0));
    v.v+=(drive-7.7*v.a-1.6*v.v)*dt;v.a=clamp(v.a+v.v*dt,-.46,.46)
   }
@@ -109,21 +110,21 @@ const LivingWorld=(()=>{
    }
    ctx.globalCompositeOperation='source-over'
   }
-  ctx.globalAlpha=city?.88:.56;
+  ctx.globalAlpha=city?1:.56;
   const span=W+593,flight=((t*(city?39:23)-camX*.16+W*.71+span*21)%span+span)%span;
-  if(!city||!City.boss&&t-launch>8)craft(flight-240,city?131:123,city?124:85,1,t);
+  if(!city||!City.boss&&t-launch>8&&camX>500)craft(flight-240,city?131:123,city?124:85,1,t);
   if(city){
    const age=t-launch;
    if(age>=0&&age<8&&!City.boss){
-    ctx.globalAlpha=.95*clamp(1-age*.125,0,1);
+    ctx.globalAlpha=clamp((8-age)*1.8,0,1);
     craft(W*.35+(boatX-camX-W*.35)*.58+158+age*88,126+219*Math.exp(-age*1.45),202,1,t)
    }
    for(let i=0;i<6;i++){
-    const x=795+i*1415-camX*.256;
+    const x=962+i*1415-camX*.256;
     if(x< -250||x>W+230||City.boss)continue;
     const y=78+17*sin(t*.64+i*5);
-    ctx.globalAlpha=.62;piece(1,x-104,y,208,201);
-    flag(55+i,x+32,y+33,58)
+    ctx.globalAlpha=1;piece(1,x-81,y-39,162,156);
+    flag(55+i,x+25,y-14,45)
    }
   }
   ctx.restore();birds(t)
@@ -147,7 +148,7 @@ const LivingWorld=(()=>{
    const dx=x-px,dy=y-py,d=Math.hypot(dx,dy),q=atkCharging?atkCharge/.7:0;
    const b=q*clamp(1-d/265,0,1);
    x-=dx*b*.73+dy*b*.55;y+=dx*b*.55-dy*b*.73-sweep*clamp(1-d/144,0,1)*52;
-   if(Math.hypot(x-px,y-py)<42)continue;
+   if(Math.hypot(x-px,y-py)<(q?115:55))continue;
    ctx.save();ctx.translate(x,y);ctx.rotate(time*(1+i%3)+i);
    ctx.fillStyle=i%3?'#ffe5a1':'#d18e4f';ctx.beginPath();ctx.ellipse(0,0,1.25+Math.abs(sin(time*3+i)),.6+(i%4)*.2,0,0,6.29);ctx.fill();ctx.restore()
   }

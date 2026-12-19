@@ -1488,7 +1488,7 @@ function drawVoid(x,y,face,alpha,t,scaleMul=1,live=false){
    ctx.save();ctx.globalAlpha=.13*k;ctx.strokeStyle='#c084fc';ctx.lineWidth=1.4; // أفق حدثه باين خفيف خالص في الظل
    ctx.beginPath();ctx.ellipse(x+17,gy+5,(24*k+7),4.6*k+1.4,-.1,0,6.29);ctx.stroke();ctx.restore()}}
  if(live){motion9();field8(t)}if(live)drawV6Ambient(x+17,y+14);
- const floatY=live?(P.ground?-3.2+Math.sin(t*2.7)*1.1:-1.2):0; // طفو خفيف فوق الأرض
+ const floatY=live?(P.ground?9.9+Math.sin(t*2.7)*.38:4.6):0; // طفو خفيف فوق الأرض
  ctx.save();ctx.globalAlpha=alpha;
  ctx.translate(x+17,y+34+floatY);
  let sx=scaleMul,sy=scaleMul,rot=0;

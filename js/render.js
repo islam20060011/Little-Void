@@ -502,7 +502,7 @@ function draw(t){if(!hub.hidden){title16(t);return}if(dojo)return drawDojo(t);
   tear(axis+1.15,L*.34,Wd*.34,L*.16,-slashDir*L*.1,300,false);
   tear(axis-.95,L*.27,Wd*.3,-L*.19,slashDir*L*.11,500,false);
   // غبار ينشفط ناحية الشق وهو مفتوح
-  if(env>.25&&Math.random()<.45){const ox=(Math.random()-.5)*44,oy=(Math.random()-.5)*44;
+  if(!atkCharging&&!(inCity&&City.gravity)&&env>.25&&Math.random()<.15){const ox=(Math.random()-.5)*44,oy=(Math.random()-.5)*44;
    particles.push({x:r.x+ox,y:r.y+oy,vx:-ox*2.2,vy:-oy*2.2,life:.42,t:0,
     color:Math.random()<.5?'#fde68a':'#a5f3fc',r:1.25})}
   ctx.restore()}
@@ -614,13 +614,13 @@ function signal8(t){
 }
 const lens8=document.createElement('canvas');lens8.width=lens8.height=216;
 function field8(t){
- const x=P.x+17-camX,y=P.y+2,q=atkCharging?clamp(atkCharge/.7,0,1):0;
+ const pull=inCity&&City.gravity,x=P.x+17-camX,y=P.y+(P.ground?13:8),q=pull|| (atkCharging?clamp(atkCharge/.7,0,1):0);
  ctx.save();ctx.translate(x,y);
  if(q>.05&&quality<2&&!gustReduced){
- const c=lens8.getContext('2d'),m=ctx.getTransform(),r=74+q*17;
- if(!field8.last163||quality===0||t-field8.last163>.031||Math.abs(m.e-field8.x163)+Math.abs(m.f-field8.y163)>5){
+ const c=lens8.getContext('2d'),m=ctx.getTransform(),r=pull?55+q*13:68+q*14;
+ if(!field8.last163||quality===0||camX!==field8.cam||t-field8.last163>.031||Math.abs(m.e-field8.x163)+Math.abs(m.f-field8.y163)>5){
   c.clearRect(0,0,216,216);c.drawImage(cv,m.e-r*scale,m.f-r*scale,2*r*scale,2*r*scale,0,0,216,216);
-  field8.last163=t;field8.x163=m.e;field8.y163=m.f
+  field8.cam=camX;field8.last163=t;field8.x163=m.e;field8.y163=m.f
  }
  const layer=field8.soft??=document.createElement('canvas');
  if(layer.width!==216)layer.width=layer.height=216;
@@ -634,8 +634,8 @@ function field8(t){
  ctx.drawImage(layer,-r,-r,2*r,2*r)
  }
  }
- ctx.globalCompositeOperation='lighter';halo8(0,0,53+q*54,q>.15?'#ff923866':'#259fff45');
- if(q>0||P.dash>0&&P.super16){
+ ctx.globalCompositeOperation='lighter';halo8(0,0,53+q*54,pull?'#0effb35a':q>.15?'#ff923866':'#259fff45');
+ if(q>0&&!pull||P.dash>0&&P.super16){
  const boost=P.dash>0&&P.super16,k=boost?1:q;
  ctx.rotate(-.24+.07*Math.sin(t*2));ctx.globalAlpha=k*.86;
  for(let j=0;j<(quality===0?2:1);j++){

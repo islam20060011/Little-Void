@@ -193,7 +193,7 @@ const MOOD_RANK={calm:0,angry:1,happy:2,laugh:2,sad:3,wow:3};
 function setMood(m,d,force){if(!force&&m!==mood&&moodT>.12&&(MOOD_RANK[m]||0)<(MOOD_RANK[mood]||0))return; // تعبير أهم ما يتقطعش بتعبير أضعف
  if(m!==mood){prevMood=mood;mood=m;moodFade=0}moodT=Math.max(moodT,d)}
 function buildGhost(){return attemptFromStart||!prefix?attempt.slice():prefix.concat(attempt.slice(1))}
-const keys={},touch={axis:0,jump:false,atk:false,dash:false};
+const keys={},touch={pull:false,axis:0,jump:false,atk:false,dash:false};
 let jumpHeld=false,atkQueued=false,dashQueued=false,atkBuf=0,dashBuf=0;
 const hurtBox=()=>({x:P.x+6,y:P.y+5,w:22,h:27});
 const stars=Array.from({length:190},()=>({x:Math.random()*LEVEL_W,y:Math.random()*430,r:Math.random()*1.8+.4,p:Math.random()*6.28}));
@@ -227,7 +227,7 @@ addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)atkUp(
 // Captured jump fingers can slide onto dash. Latch once per gesture.
 const releaseButtons163=[];
 function clearButtons163(){
- for(const release of releaseButtons163)release();
+ for(const release of releaseButtons163)release();touch.pull=touch.gravityJump=false;if(inCity)City.cancel();
  dashQueued=false;dashBuf=0;P.jbuf=0;P.groundDash163=0;touch.dash=touch.jump=touch.atk=false;jumpHeld=false
 }
 addEventListener('blur',clearButtons163);
@@ -240,6 +240,13 @@ function bindBtn(id,down,up){const el=document.getElementById(id);let pid=null,t
   if(dx*dx+dy*dy<=target.r*target.r){slid=true;dashQueued=true}
  }
  if(id==='btnJump')el.addEventListener('pointermove',slide);
+ if(id==='btnPull')el.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'||!inCity||e.pointerId!==pid||paused||slid)return;
+  const r=document.getElementById('btnJump').getBoundingClientRect();
+  if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<r.width*.60){
+   slid=true;touch.gravityJump=true;P.jbuf=.16
+  }
+ });
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pid!==null||mode!=='play'||paused)return;pid=e.pointerId;slid=false;
   if(id==='btnJump'&&e.pointerType!=='mouse'){
    const r=document.getElementById('btnDash').getBoundingClientRect();
@@ -250,6 +257,8 @@ function bindBtn(id,down,up){const el=document.getElementById(id);let pid=null,t
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{if(e.pointerId===pid&&id==='btnAtk'){atkQueued=false;atkBuf=0;atkCharging=false;atkCharge=0}end(e)});el.addEventListener('lostpointercapture',end);}
 bindBtn('btnJump',()=>{P.jbuf=.16;jumpHeld=true;touch.jump=true},()=>{jumpHeld=false;touch.jump=false});
 bindBtn('btnAtk',()=>{atkDown('touch');touch.atk=true},()=>{atkUp('touch');touch.atk=false});
+bindBtn('btnPull',()=>{touch.pull=inCity},()=>{touch.pull=touch.gravityJump=false});
+document.getElementById('btnPull').addEventListener('pointercancel',()=>{if(inCity)City.cancel()});
 bindBtn('btnDash',()=>{dashQueued=true;touch.dash=true},()=>touch.dash=false);
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');let stickId=null,stickCX=0,stickCY=0;
 const touchMedia=matchMedia("(any-pointer:coarse)");document.body.classList.toggle("touch-ui",touchMedia.matches||navigator.maxTouchPoints>0);
@@ -519,7 +528,7 @@ function motion161(dt){ let axis=(keys['ArrowLeft']||keys['KeyA']?-1:0)+(keys['A
   if(P.wall!==0&&!P.ground&&P.vy>130&&axis===P.wall){P.vy=130;
    if(Math.random()<.6)particles.push({x:P.x+(P.wall>0?34:0),y:P.y+28,vx:-P.wall*50,vy:70,life:.3,t:0,color:'#c4b5fd',r:2})}
   P.springT=Math.max(0,(P.springT||0)-dt);
-   if(!(jumpHeld||padJumpHeld)&&P.vy<-228&&!inGrav&&P.springT<=0)P.vy=-228;
+   if(!(jumpHeld||padJumpHeld||touch.gravityJump)&&P.vy<-228&&!inGrav&&P.springT<=0)P.vy=-228;
   P.vy=Math.min(P.vy,880)}
  P.coyote=P.ground?.084:Math.max(0,P.coyote-dt);P.jbuf=Math.max(0,P.jbuf-dt);
  P.atkCd=Math.max(0,P.atkCd-dt);P.dashCd=Math.max(0,P.dashCd-dt);P.atk=Math.max(0,P.atk-dt);
@@ -554,7 +563,7 @@ function motion161(dt){ let axis=(keys['ArrowLeft']||keys['KeyA']?-1:0)+(keys['A
    if(pow>=.35){LivingWorld.event("flash",P.x+17+P.face*40,P.y+18);shake=Math.max(shake,6);flash=Math.max(flash,.16);/* لا دايرة ذهبية حول فويد عند سيب الشحنة: الوميض على النصل والشق نفسه */
     floater(P.x+17+P.face*44,P.y-30,'⚔️ ضربة مشحونة!','#fde68a')}
    burst(P.x+17+P.face*(30+pow*46),P.y+17,'#a5f3fc',10+pow*22,230+pow*220);
-   if(pow>=.35){const sd=P.atkCombo===1?-1:1;rifts.push({x:P.x+17+P.face*(54+pow*42),y:P.y+17+sd*8,face:P.face,t:0,combo:P.atkCombo,slashDir:sd,pow,life:2,seed:Math.random()*9})} // الشق للمشحونة بس، ثابت في مكان تصادم الضربة لا يتحرك، يقعد ثانيتين ويقفل بنعومة
+   if(pow>=.35){const sd=P.atkCombo===1?-1:1;rifts.push({x:P.x+17+P.face*(54+pow*42),y:P.y+17+sd*8,face:P.face,t:0,combo:P.atkCombo,slashDir:sd,pow,life:.68,seed:Math.random()*9})} // الشق للمشحونة بس، ثابت في مكان تصادم الضربة لا يتحرك، يقعد ثانيتين ويقفل بنعومة
    setMood(P.atkCombo===0?'wow':'angry',P.atkCombo===0?.7:.42);
    beep(1150-pow*350,.12+pow*.08,'triangle',.12,-750);beep(1700,.08,'sine',.07,-900,.02);
    if(pow>=.35){beep(660,.28,'sawtooth',.05,-420,.02);beep(2090,.2,'sine',.06,-900,.04)} // صفير شحنة محسوب
@@ -937,7 +946,7 @@ function updateEyes(dt,t){let tx=P.face*3.5,ty=clamp(P.vy*.003,-1.6,1.6),best=1e
  else{P.blink=1;P.blinkT-=dt;if(P.blinkT<=0){P.blinkPh=.24;P.blinkT=2.2+Math.random()*2.4}}}
 function updateFx(dt){LivingWorld.step(dt);updateEyes(dt,performance.now()/1000);
  if(deathFx){deathFx.t+=dt;if(deathFx.t>.95)deathFx=null} if(crystalBreakFx){crystalBreakFx.t+=dt;if(crystalBreakFx.t>.85)crystalBreakFx=null} respawnT=Math.max(0,respawnT-dt);happyT=Math.max(0,happyT-dt);moodT=Math.max(0,moodT-dt);moodFade=Math.min(1,moodFade+dt*2.6);if(moodT<=0&&mood!=='calm')setMood('calm',0);
- if(mode==='play'){expelT-=dt;if(expelT<=0){expelT=2.4+Math.random()*1.4;
+ if(mode==='play'&&!atkCharging&&!(inCity&&City.gravity)){expelT-=dt;if(expelT<=0){expelT=2.4+Math.random()*1.4;
   for(let i=0;i<5;i++){const a=Math.random()*6.28;particles.push({x:P.x+17+Math.cos(a)*20,y:P.y+20+Math.sin(a)*7,vx:Math.cos(a)*95,vy:Math.sin(a)*55-24,life:.7,t:0,color:i%2?'#c084fc':'#a5f3fc',r:1.8})}}}
  if(comboT>0){comboT-=dt;const cf=document.getElementById('comboFill');if(cf)cf.style.width=Math.max(0,comboT/2.4*100)+'%';
   if(comboT<=0){comboHits=0;const c=document.getElementById('combo');if(c)c.classList.remove('on')}}

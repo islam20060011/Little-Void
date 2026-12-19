@@ -100,7 +100,7 @@ const media9={"score": "audio/score.mp3", "pulse": "audio/pulse.mp3", "gong": "a
  state.buffers={};
  const decode=k=>{return fetch(media9[k]).then(r=>{if(!r.ok)throw Error(k);return r.arrayBuffer()}).then(bytes=>AC.decodeAudioData(bytes)).then(b=>state.buffers[k]=b)};
  for(const key of Object.keys(media9).slice(4))decode(key).catch(()=>{});decode('gong').catch(()=>{});
- Object.assign(media9,{city:'city/0.mp3',hourkeeper:'city/1.mp3'});for(const k of ['score','pulse','battle','city','hourkeeper']){
+ Object.assign(media9,{city:'city/slipstream.mp3',hourkeeper:'city/overclock.mp3'});for(const k of ['score','pulse','battle','city','hourkeeper']){
  const song=new window.Audio(),gain=AC.createGain();
  song.preload=k==='score'?'auto':'none';song.src=media9[k];song.loop=true;gain.gain.value=0;AC.createMediaElementSource(song).connect(gain);gain.connect(state.bed);state[k]={song,gain}
  }
@@ -155,8 +155,8 @@ const media9={"score": "audio/score.mp3", "pulse": "audio/pulse.mp3", "gong": "a
  if(active&&song.paused&&!song.error&&!track.pending){track.pending=true;song.play().catch(()=>{}).finally(()=>track.pending=false)}
  if(!active&&!song.paused&&gain.gain.value<.012)song.pause()
  }
- const hold=!menu161&&play&&!muted&&atkCharging,level=clamp(atkCharge/.7,0,1);
- to(state.charge.g.gain,hold?.014+level*.021:floor,.04);to(state.charge.o.frequency,146.83*Math.pow(2,level),.075);
+ const tide=inCity&&City.gravity,hold=!menu161&&play&&!muted&&(atkCharging||tide),level=tide||clamp(atkCharge/.7,0,1);
+ to(state.charge.g.gain,hold?.014+level*.021:floor,.04);to(state.charge.o.frequency,(tide?98:146.83)*Math.pow(2,level),.075);
  to(state.wind.g.gain,play&&!menu161?[.032,.023,.013,.043,.02][zoneAt(P.x)]:0,.8)
  }
  function design(f,d,type,v,slide,delay){
