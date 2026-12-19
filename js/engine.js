@@ -122,7 +122,7 @@ const dropPlat={x:4120,y:rope.y,w:220,h:18,vy:0,landed:false,noWallKick:true}; /
 // حاجز طوري على الطريق العلوي: صلب إلا أثناء الداش
 // Continuous phase field: its endpoints are outside the accessible height
 // range. No wall kick, and normal collision still disappears only during dash.
-const phase={x:4920,y:-800,w:26,h:1560,floorY:252,noWallKick:true};
+const phase={x:4910,y:-800,w:46,h:1560,floorY:252,noWallKick:true};
 // دوامة شفط: قمع نجمي يشفط فويد لفوق فوق الحيطة للطريق العلوي
 const gravWell={x:4580,y:170,w:90,h:300};
 // بوابتا شق زمكان في ساحة البوس: التفاف فوري ورا البوس/هروب من الاندفاع، داش جاهز عند الخروج، والمقذوفات تعدي منهما فتحافظ على سرعتها
@@ -170,9 +170,9 @@ const signs=[
  {x:9220,y:336,k:'portals',t:'🌀 الشق يطلعك ورا البوس'},
  {x:9550,y:326,k:'boss',t:'👑 لف بالشق أو اشحن'}];
 // المفاهيم اللي اتعلمها اللاعب بتتحفظ فاللافتة ما تظهرش تاني أبدًا، لا في نفس المحاولة ولا بعدها
-const learnedSigns=new Set();try{for(const k of JSON.parse(localStorage.getItem('lv-learned-signs')||'[]'))learnedSigns.add(k)}catch(e){}
+const learnedSigns=new Set();try{for(const k of JSON.parse(localStorage.getItem('lv-guide166')||'[]'))learnedSigns.add(k)}catch(e){}
 function learnSign(k){if(learnedSigns.has(k))return;learnedSigns.add(k);
- try{localStorage.setItem('lv-learned-signs',JSON.stringify([...learnedSigns]))}catch(e){}}
+ try{localStorage.setItem('lv-guide166',JSON.stringify([...learnedSigns]))}catch(e){}}
 let _collCache=null,_collKey='';
 function colliders(){if(dojo)return block161.alive?(dojoSolids163):floors;let mask=0;
  for(let i=0;i<gates.length;i++)if(gates[i].open>.98)mask|=1<<i;
@@ -297,7 +297,7 @@ function impact(x,y,strong){addCombo(1);hitstop=Math.max(hitstop,strong?.09:.045
 // ---------- game flow ----------
 function resetPlayer(){clearButtons163();P.defer16=0;P.super16=false;dashBuf=0;dashQueued=false;P.lastCut=-4;shieldCrystals=3;shieldInvuln=.9;rescue=null;safeSpot={x:respawn.x,y:respawn.y,face:1};P.x=respawn.x;P.y=respawn.y;P.vx=0;P.vy=0;P.face=1;P.atk=0;P.atkCd=0;P.dash=0;P.dashCd=0;P.dashSpent=false;P.jbuf=0;P.coyote=0;P.springT=0;P.ground=false;P.wall=0;P.wallSolid=null;dashBuf=0;dashQueued=false;atkCharge=0;atkCharging=false;atkPow=0;atkSources.clear();slowT=0;
  attempt=[[P.x,P.y,1]];recT=0;attemptFromStart=respawn.x<300;camX=clamp(P.x-W*.42,0,LEVEL_W-W)}
-function startGame(){document.body.dataset.screen='play';begin16();mood=prevMood="calm";moodFade=1;moodT=0;scenes13={};chain13=[];events9=[];jump9=dash9=null;echoGift=echoHeld=false;voidCharge=0;paused=false;setPolishPauseIcon(false);document.body.classList.add('playing');document.body.classList.remove('paused');furthestX=0;routeDone=false;routeZoneLast='';lastRoute='';openingBell=null;openingEcho=false;bellDrift=0;renderCamY=0;camLead=0;document.getElementById('pauseMenu').classList.add('hidden');comboHits=0;comboT=0;bestCombo=0;deaths=0;hitsTaken=0;time=0;crystalShards=[];ghosts=[];orbs=[];deathMarks=[];shardCount=0;respawn={x:80,y:420};bossDefeated=false;shockwaves=[];meteors=[];meteorT=3;for(const cp of checkpoints){cp.on=false;cp.touch=0}bell.on=false;bell.swing=0;
+function startGame(){guide166.until=0;guide166.sg=null;coach166.hidden=true;document.body.dataset.screen='play';begin16();mood=prevMood="calm";moodFade=1;moodT=0;scenes13={};chain13=[];events9=[];jump9=dash9=null;echoGift=echoHeld=false;voidCharge=0;paused=false;setPolishPauseIcon(false);document.body.classList.add('playing');document.body.classList.remove('paused');furthestX=0;routeDone=false;routeZoneLast='';lastRoute='';openingBell=null;openingEcho=false;bellDrift=0;renderCamY=0;camLead=0;document.getElementById('pauseMenu').classList.add('hidden');comboHits=0;comboT=0;bestCombo=0;deaths=0;hitsTaken=0;time=0;crystalShards=[];ghosts=[];orbs=[];deathMarks=[];shardCount=0;respawn={x:80,y:420};bossDefeated=false;shockwaves=[];meteors=[];meteorT=3;for(const cp of checkpoints){cp.on=false;cp.touch=0}bell.on=false;bell.swing=0;
  for(const c of crumbles){c.state='idle';c.t=0;c.y=c.oy;c.vy=0}
  for(const c of dashCrystals){c.taken=false;c.t=0}
  for(const sw of switches){sw.on=false;sw.pulse=0}
@@ -563,10 +563,7 @@ function motion161(dt){ let axis=(keys['ArrowLeft']||keys['KeyA']?-1:0)+(keys['A
 return axis}
 function update(dt){if(dojo)return dojoUpdate(dt);time+=dt;openBellFx(dt);shieldInvuln=Math.max(0,shieldInvuln-dt);
  // لافتة الإرشاد تتعلم مرة واحدة: لو بانت قريبة كفاية أو عدّيت مكانها، تختفي للأبد
- {let near=null,nd=1e9;for(const sg of signs){if(learnedSigns.has(sg.k))continue;
-   const sd=Math.abs(sg.x-(P.x+17));if(sd<nd){nd=sd;near=sg}}
-  if(near&&nd<210){near._seen=(near._seen||0)+dt;
-   if(near._seen>1.1||(P.x+17>near.x+150&&near._seen>.3))learnSign(near.k)}}
+guide166();
  if(rescue){updateRescue(dt);return}const tt='⏱ '+time.toFixed(1);
  if(update._tt!==tt){update._tt=tt;updateHud()}
  for(const sw of saws){sw.t+=dt;const mid=(sw.min+sw.max)/2,amp=(sw.max-sw.min)/2;
@@ -962,3 +959,16 @@ function compact(a,keep){let w=0;for(let i=0;i<a.length;i++)if(keep(a[i]))a[w++]
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 let renderCamY=0,camLead=0;
 /* New presentation layers; collision geometry is unchanged. */
+
+const coach166=document.createElement('aside');document.body.append(coach166);
+coach166.id='coach166';
+function guide166(){
+ let x=P.x+17,sg=guide166.sg;
+ if(time<guide166.until)return;
+ if(!sg||learnedSigns.has(sg.k)||Math.abs(sg.x-x)>490){
+ sg=guide166.sg=signs.find(a=>!learnedSigns.has(a.k)&&a.x-x<225&&x-a.x<95)}
+ coach166.hidden=!sg;if(!sg)return;
+ let ok=({bell:bell.on,key:switches[0].on,phase:x>phase.x+phase.w,'chain-v6':rope.cut,chargeseal:atkCharge>.48,crawl:P.atk>0||P.vy<0,spring:P.springT>0,wall:P.wall!==0&&!P.ground,boss:bossDefeated})[sg.k]??(x>sg.x+110);
+ coach166.textContent=(ok?'✓  ':'◆  ')+tr16(sg.t);coach166.style.color=ok?'#8affca':'#fff1ce';
+ if(ok){learnSign(sg.k);guide166.until=time+.88}
+}

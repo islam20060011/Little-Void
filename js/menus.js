@@ -75,7 +75,7 @@ function show16(key,i=0){
  let out='';
  if(key==='home'){
  out='<section class="home16"><div class="word16" aria-label="Little Void"><small>LITTLE</small><span class="brand16"><span class="metal16">V</span><i class="eclipse16" aria-hidden="true"></i><span class="metal16">ID</span></span></div><div class="rune16">'+L('صدى الجرس','Echo of the Bell')+'</div>'+
- ['new','map','ach','settings','practice'].map((v,k)=>bt(v,jewel161(menuS16[k])+L(['لعبة جديدة','خريطة العوالم','الإنجازات','الإعدادات','تدريب'][k],['New Game','World Map','Achievements','Settings','Practice'][k]),'menu16')).join('')+'</section><div class="bottom16"><span>V16.5　'+(storeOK?'':'SESSION ONLY')+'</span><span>'+L('الأسهم للتنقّل　·　Enter / A للتأكيد','Arrows to navigate　·　Enter / A to select')+'</span></div>'
+ ['new','map','ach','settings','practice'].map((v,k)=>bt(v,jewel161(menuS16[k])+L(['لعبة جديدة','خريطة العوالم','الإنجازات','الإعدادات','تدريب'][k],['New Game','World Map','Achievements','Settings','Practice'][k]),'menu16')).join('')+'</section><div class="bottom16"><span>V16.6　'+(storeOK?'':'SESSION ONLY')+'</span><span>'+L('الأسهم للتنقّل　·　Enter / A للتأكيد','Arrows to navigate　·　Enter / A to select')+'</span></div>'
  }else if(key==='map'){
  out=sheet('01　/　06',L('خريطة العوالم','World Map'),'<div class="atlas16"><svg class="orbit" viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M90 220 C170 220 166 100 254 100 S340 220 417 220 S500 100 581 100 S660 220 745 220 S820 100 909 100" fill="none" stroke="#fdd593" stroke-width="1.8" stroke-dasharray="4 6"/></svg>'+stages16.map((a,k)=>bt('node'+k,'<span class="seal16"><canvas class="vista" width="180" height="180"></canvas>'+sig16(k)+(k?'<canvas class="padlock" width="128" height="128"></canvas>':'')+'</span><b>'+a[+en16]+'</b>'+(!k&&record16.tries?stars16(record16.stars):''),'node16 '+(k?'locked16':'open16'))).join('')+'</div><div id="mapText16" aria-live="polite"></div><div class="dim16" id="task16"></div>'+row(bt('node0',L('ابدأ المرحلة الأولى','Play Stage 1'))+back))
  }else if(key==='ach'){
@@ -145,8 +145,8 @@ function nav16(code){
  if(code==='ok'&&el.tagName==='BUTTON'){el.click();return}
  const d=code==='left'||code==='up'?-1:1;
  if(['left','right'].includes(code)&&el.type==='range'){el.value=+el.value+d*5;el.dispatchEvent(new Event('input'));return}
- if(['left','right'].includes(code)&&el===gfxSelect){gfxSelect.selectedIndex=(gfxSelect.selectedIndex+3+d)%3;gfxSelect.dispatchEvent(new Event('change'));return}
- keys.forEach(k=>k.classList.remove('pad14'));el=keys[(Math.max(i,0)+d+keys.length)%keys.length];el.classList.add('pad14');el.scrollIntoView({block:'nearest'});return
+ if(['left','right','ok'].includes(code)&&el===gfxSelect){gfxSelect.selectedIndex=(gfxSelect.selectedIndex+3+d)%3;gfxSelect.dispatchEvent(new Event('change'));return}
+ if(code==='ok')return;keys.forEach(k=>k.classList.remove('pad14'));el=keys[(Math.max(i,0)+d+keys.length)%keys.length];el.classList.add('pad14');el.scrollIntoView({block:'nearest'});return
  }
  if(mode==='replay'){
  if(['start','back'].includes(code))finishReplay();
@@ -187,7 +187,7 @@ function start13(){
 }
 addEventListener('keydown',e=>{
  if(mode==='play'&&!paused)return;
- const code=({ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',Escape:'back',KeyP:'start',Enter:'ok',Space:mode==='replay'?'fast':'ok'})[e.code];
+ const code=({ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',Escape:'back',KeyP:'start',KeyE:'ok',Enter:'ok',Space:mode==='replay'?'fast':'ok'})[e.code];
  if(code){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat||code==='up'||code==='down')nav16(code)}
  else if(e.code!=='Tab')e.stopImmediatePropagation()
 },true);
@@ -233,7 +233,7 @@ function sky161(w,h,t){
  if(ledge>area*.82)ledge=area*.82;
  return [x,ledge-ss*24,ss,ledge]
 }
-// V16.5 interaction: animation state uses elapsed time; it never deforms the body.
+// V16.6 interaction: animation state uses elapsed time; it never deforms the body.
 let menuHero162={x:0,y:0,heat:0,phase:0,face:1,follow:1,emotion:'calm',old:'calm',blend:1,last:0};
 let smoke162;
 function smokeCloud162(){
@@ -262,8 +262,12 @@ function drawMenuEyes162(mood,ex,ey,blink,fade,t,heat){
  const im=eyeSprites[mood]||eyeSprites.calm;if(!im?.naturalWidth||fade<.001)return;
  const gold=v7GoldEyes[mood]||v7GoldEyes.angry;
  ctx.save();ctx.globalAlpha=fade;ctx.translate(ex,ey+1);
- const ew=32,eh=ew*im.naturalHeight/im.naturalWidth;
- if(heat<.995){ctx.globalAlpha=fade*(1-heat);ctx.drawImage(im,-ew/2,-eh*blink/2,ew,eh*blink)}
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";const ew=32,eh=ew*im.naturalHeight/im.naturalWidth;
+ if(heat<.995){ctx.globalAlpha=fade*(1-heat);ctx.save();
+ if(mood==='calm'){ctx.beginPath();for(let side of [-1,1]){
+ ctx.moveTo(9.8*side+5.5,0);ctx.ellipse(9.8*side,0,5.5,eh*.458*blink,.13*side,0,Math.PI*2)}
+ ctx.clip()}
+ ctx.drawImage(im,-ew/2,-eh*blink/2,ew,eh*blink);ctx.restore()}
  if(heat>.005&&gold?.naturalWidth){let w=37,h=w*gold.naturalHeight/gold.naturalWidth;ctx.globalAlpha=fade*heat;ctx.drawImage(gold,-w/2,-h/2,w,h)}
  ctx.restore()
 }

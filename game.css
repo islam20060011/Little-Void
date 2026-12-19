@@ -361,3 +361,8 @@ body[data-screen=home] #tools{display:flex}
 #install{cursor:pointer}#offline:not(:empty){font-size:11px;color:#b6f8f5;padding:3px 8px;pointer-events:none}
 @media(display-mode:standalone){#install{display:none}}
 #hub .cityPreview .padlock{display:none!important}#hub .cityPreview b{color:#88f5de}#hub .cityPreview .seal16{border-color:#88f5de}
+#coach166{position:fixed;right:3%;top:15%;z-index:45;padding:.6em 1em;background:linear-gradient(110deg,#091636ec,#251739f5);border:1px solid #eac98a;border-radius:14px;font:bold clamp(15px,3vmin,25px) system-ui;box-shadow:0 6px 22px #0006;pointer-events:none;max-width:58vw}
+body:not([data-screen=play]) #coach166,body.training #coach166,#coach166[hidden]{display:none}
+#btnAtk,#btnDash,#btnJump{background:radial-gradient(ellipse at 38% 15%,#39637ece,#0d1235dd 70%);box-shadow:inset 0 0 0 2px #edcf985e,0 3px 12px #0007;border:1px solid #f5d398;color:#91fffe}
+#btnAtk{color:#ffda8f}#btnJump{color:#eee1ff}
+.btn svg{filter:drop-shadow(0 0 4px currentColor)}

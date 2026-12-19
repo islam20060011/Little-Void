@@ -331,17 +331,6 @@ function draw(t){if(!hub.hidden){title16(t);return}if(dojo)return drawDojo(t);
    ctx.fillStyle=i?'rgba(167,139,250,.9)':'#67e8f9';
    ctx.beginPath();ctx.moveTo(0,-13-open*9);ctx.lineTo(4.4,0);ctx.lineTo(0,3);ctx.lineTo(-4.4,0);ctx.fill();ctx.restore()}
   ctx.restore()}
- // لافتات الإرشاد في الخلفية: أقرب لافتة لسه ما اتعلمتش بس، نص صغير شفاف بلا خلفية، فلا تزحم ولا تغطي حدود الأماكن
- {let best=null,bd=1e9;for(const sg of signs){if(learnedSigns.has(sg.k))continue;
-   const d=Math.abs(sg.x-(P.x+17));if(d<bd){bd=d;best=sg}}
-  if(best&&!(P.x>3910&&P.x<4300&&rope.cut)&&bd<430&&P.x>=760&&best.k!=='dust'&&best.k!=='spring'){const a=(bd<230?1:1-(bd-230)/200)*.62;
-   ctx.save();ctx.font='600 11.5px system-ui';ctx.textAlign='center';
-   const w=best._w||(best._w=ctx.measureText(best.t).width);
-   const x=clamp(best.x-camX,Math.min(w/2+8,W/2),Math.max(W-w/2-8,W/2));
-   ctx.globalAlpha=a;ctx.shadowColor='rgba(5,2,20,.9)';ctx.shadowBlur=quality?0:5;
-   ctx.fillStyle='rgba(216,204,255,.95)';text14(best.t,x,best.y);
-   ctx.shadowBlur=0;ctx.globalAlpha=a*.5;ctx.fillStyle='#a78bfa';
-   ctx.beginPath();ctx.arc(x,best.y+7,1.6,0,6.29);ctx.fill();ctx.restore()}}
  lighting12(t);for(const e of enemies)if(e.alive)drawEnemy(e,t);
  for(const o of orbs){if(!viewNear(o.x,0,48))continue;ctx.save();
   let bx=o.x+6-camX,by=o.y+6;
@@ -631,7 +620,16 @@ function field8(t){
   c.clearRect(0,0,216,216);c.drawImage(cv,m.e-r*scale,m.f-r*scale,2*r*scale,2*r*scale,0,0,216,216);
   field8.last163=t;field8.x163=m.e;field8.y163=m.f
  }
- for(let i=8;i>1;i-=quality===0?2:3){let d=i*10,s=d*(1+q*(1-i/8)*.65);ctx.save();ctx.beginPath();ctx.arc(0,0,d,0,7);ctx.clip();ctx.drawImage(lens8,-r*s/d,-r*s/d,2*r*s/d,2*r*s/d);ctx.restore()}
+ const layer=field8.soft??=document.createElement('canvas');
+ if(layer.width!==216)layer.width=layer.height=216;
+ const g=layer.getContext('2d');
+ for(let i=0;i<5;i++){
+ let radius=107-i*16,z=108*(1+q*(.024+.035*i)*(1+.14*Math.sin(t*5-i)));
+ g.globalCompositeOperation='source-over';g.clearRect(0,0,216,216);g.drawImage(lens8,108-z,108-z,z*2,z*2);
+ g.globalCompositeOperation='destination-in';let grad=g.createRadialGradient(108,108,radius-36,108,108,radius);
+ grad.addColorStop(0,'white');grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(0,0,216,216);
+ ctx.drawImage(layer,-r,-r,2*r,2*r)
+ }
  }
  ctx.globalCompositeOperation='lighter';halo8(0,0,55+q*83,q>.35?'#ff923895':'#259fff65');
  if(q>0||P.dash>0&&P.super16){

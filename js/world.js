@@ -868,12 +868,18 @@ function drawV5Horizon(cx,cy,a,t,front,charge){
  const tex=hub.hidden&&scale<1.65&&playDiscs163[0][0].ready163&&playDiscs163[0][1].ready163&&playDiscs163[1][0].ready163&&playDiscs163[1][1].ready163?playDiscs163:v6Discs;
 
  const v=clamp(charge,0,1),j=front?1:0,s=gustReduced?0:Math.sin(t*1.35);
- ctx.save();ctx.translate(cx,cy+1);ctx.rotate(-.165+s*(.022+.024*v));
+ ctx.save();ctx.translate(cx,cy+1);const spin=drawV5Horizon;
+ if(!front){spin.a=(spin.a||0)+Math.min(.05,Math.max(0,t-(spin.last??t)))*(.48+v*5);spin.last=t}
+ let theta=gustReduced?0:spin.a||0;
+ ctx.rotate(-.165+Math.sin(theta)*(.13+.18*v));
  ctx.scale(1+.10*v,1+.07*v+s*.018);
  if(v<.995&&v6Discs[0][j].naturalWidth){ctx.globalAlpha=a*(1-v);ctx.drawImage(tex[0][j],-66,-46,132,92)}
  if(v>.005&&v6Discs[1][j].naturalWidth){ctx.globalAlpha=a*v;ctx.drawImage(tex[1][j],-66,-46,132,92)}
  // An orbiting caustic travels through the gas; the physical disc never flips with the face.
- if(!gustReduced){let a0=t*1.25+v*.84,depth=Math.sin(a0);
+ if(!gustReduced){for(let n=0;n<13;n++){let b=theta+n*2.399,d=Math.sin(b);
+ if((d>0)!==front)continue;
+ ctx.globalAlpha=a*(.46+.4*v);ctx.strokeStyle=v>.4?'#ffda83':'#92faff';ctx.lineWidth=1.2+n%3*.48;ctx.beginPath();ctx.ellipse(0,4,34+n%5*2,12+n%4,0,b,b+.13+n%3*.08);ctx.stroke()}
+ let a0=theta*2,depth=Math.sin(a0);
   if((depth>=0)===front){
    let light=glint162(v>.35);ctx.globalAlpha=a*(.33+.27*Math.abs(depth));
    ctx.drawImage(light,Math.cos(a0)*36-8,4.8+depth*15-8,16,16);
@@ -1288,9 +1294,9 @@ function drawPhasePanels(t){
 }
 function polishedHudIcons(){
  const stroke='fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"';
- const jump='<path fill="currentColor" fill-opacity=".32" d="M12 3 2 13 9 10 12 20 15 10 22 13Z M6 16 12 21 18 16"/>';
- const dash='<path fill="currentColor" fill-opacity=".32" d="M2 6 13 8 11 3 22 12 11 21 13 16 2 18 10 12Z"/>';
- const blade='<path fill="currentColor" fill-opacity=".32" d="M5 16 16 4 22 2 20 8 8 19Z M3 13 11 21 M2 22 7 17 M8 16 21 3"/>';
+ const jump='<path fill="currentColor" fill-opacity=".32" d="M2 13Q8 8 12 2Q16 8 22 13L15 11L12 18L9 11Z M5 17Q12 25 19 17"/>';
+ const dash='<path fill="currentColor" fill-opacity=".32" d="M10 3L22 12L10 21L14 12Z M2 6L10 12L2 18L5 12Z"/>';
+ const blade='<path fill="currentColor" fill-opacity=".32" d="M6 14Q15 10 22 2Q20 13 10 18Z M3 12Q5 18 12 21 M2 22L7 17 M11 14L18 9"/>';
  const pause='<path d="M9 6v12m6-12v12" stroke-width="2.4"/>';
  const play='<path d="m9 5 10 7-10 7z"/>';
  const get=(a)=>'<svg viewBox="0 0 24 24" '+stroke+' aria-hidden="true">'+a+'</svg>';
@@ -1872,12 +1878,22 @@ function v7PhaseSkin(w,height,going){
 function phaseMechanism(x,y,w,h,t){
  // The collision extends beyond this playable camera slice, at both ends.
  // Never allocate a multi-screen canvas for it; only paint the visible span.
- const going=P.dash>0,top=Math.max(y,-50),bottom=Math.min(y+h,H+52),height=Math.ceil(bottom-top),c=x+w*.5;
+ const going=P.dash>0,top=36,bottom=phase.floorY,height=Math.ceil(bottom-top),c=x+w*.5;
  if(height<1)return;
  const key=going?1:0;
  let p=v7PhaseSkins[key];
  if(!p||p.width!==w+24||p.height!==height)p=v7PhaseSkins[key]=v7PhaseSkin(w,height,going);
  ctx.save();ctx.drawImage(p,x-12,top);
+ for(let a of [top,bottom]){
+ mechanism(0,c-51,a-10,102,20);
+ for(let side of [-1,1]){
+ let dx=c+side*26;
+ if(a===top)chainLine(dx,-8,dx,a);
+ mechanism(2,dx-12,a-12,24,24);
+ }
+ v7Glow(c,a,42,.85,'teal')
+ }
+ ctx.fillStyle='#042035ec';rr(c-38,118,76,33,9);ctx.fill();ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillStyle='#b9ffff';ctx.fillText('K  ❯❯',c,140);
  const glyphY=(phase.floorY??252)-45,flow=(t*(going?2.7:.77))%1;
  for(let j=0,n=quality===2?8:13;j<n;j++){
   const u=(j/n+flow)%1,sy=top+height*u,lean=going?7:3;
@@ -2110,9 +2126,9 @@ function v7HangingBell(t){
  mechanism(0,x-16,160,184,22);mechanism(2,x-11,160,22,22);
  chainLine(x,177,x,236);
  ctx.translate(x,236);
- chainLine(0,0,0,14);
+ 
  ctx.rotate(Math.sin(Math.max(0,age13("tide"))*7)*.45*bell.swing+Math.sin(t*1.6)*.06);
- ctx.translate(0,60);
+ chainLine(0,-3,0,40);ctx.strokeStyle="#efbd75";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,35,5,0,7);ctx.stroke();ctx.translate(0,60);
  v7Glow(0,2,36,.35+bell.swing*.24,bell.on?'teal':'amber');
  v7Paint('bell',-30,-31,60,62);
  if(bell.on){ctx.fillStyle='#b7fcf1';ctx.beginPath();ctx.arc(0,-11,2.2,0,6.283);ctx.fill()}
