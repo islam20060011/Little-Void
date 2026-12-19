@@ -371,3 +371,5 @@ body.playing #wrap .btn svg{display:block!important;width:54%;height:54%;stroke:
 @media(pointer:fine){body.playing #wrap .btn{width:64px;height:64px;background-color:#081433ed}
 body.playing #btnDash{bottom:99px}body.playing #btnAtk{right:98px}
 }
+body.playing:not(.training):not(.replay16):not(.hub16) #routeName.visible{display:block!important;top:calc(44px + env(safe-area-inset-top));font:700 clamp(11px,2.65vmin,15px) system-ui;padding:3px 21px;border:none;background:linear-gradient(90deg,transparent,#081428d4 23%,#081428d4 77%,transparent);text-shadow:0 1px 3px #11132b}
+@media(max-width:580px){body.playing:not(.training):not(.replay16):not(.hub16) #routeName.visible{top:73px}}

@@ -3,6 +3,7 @@ function draw(t){if(!hub.hidden){title16(t);return}if(dojo)return drawDojo(t);
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#302c42';ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(scale,0,0,scale,ox+(Math.random()-.5)*shake*scale,oy+(renderCamY+(Math.random()-.5)*shake)*scale);
  ctx.save();ctx.beginPath();ctx.rect(-80,-80,W+160,H+160);ctx.clip();
+ if(inCity){City.paint(t)}else{
  drawWorldBack(t);
  for(const s of solids){const x=s.x-camX,w=s.w;if(!viewNear(s.x,w,60))continue;
  if(s.w>140&&s.h<=22&&s.y>=170&&s!==dropPlat){
@@ -345,6 +346,7 @@ function draw(t){if(!hub.hidden){title16(t);return}if(dojo)return drawDojo(t);
    ctx.beginPath();ctx.arc(o.x-camX+6,o.y+6,16+Math.sin(t*11)*2.4,0,6.29);ctx.stroke();ctx.setLineDash([])}
   if(o.reflected){ctx.strokeStyle='#fbbf24';ctx.lineWidth=2.4;
    ctx.beginPath();ctx.arc(o.x-camX+6,o.y+6,12,0,6.29);ctx.stroke()}ctx.restore()}
+ }
  for(const tr of trail){if(!viewNear(tr.x,0,52))continue;const a=1-tr.t/.3;
    if(bodySprite.complete&&bodySprite.naturalWidth){ctx.save();ctx.globalAlpha=.12*a;
     ctx.translate(tr.x-camX+17,tr.y+17);ctx.scale(tr.face*1.12,.9);ctx.drawImage(bodySprite,-23,-25,46,51);ctx.restore()}
@@ -554,22 +556,22 @@ function draw(t){if(!hub.hidden){title16(t);return}if(dojo)return drawDojo(t);
 
  // تظليل حواف سينمائي
  // تدرج لوني سينمائي وتظليل حواف أقوى
- fireflies12(t);foliage12(t);
+ if(inCity)City.front(t);else{fireflies12(t);foliage12(t)}if(mode==="play")LivingWorld.front()
  ctx.restore()}
 let last=performance.now();
 let _fpsAcc=0,_fpsN=0,_fpsT=0,_qCool=0;
 let echoGift=false, echoHeld=false;
 const dash8=document.getElementById('btnDash'),tip8=document.getElementById('tip8');
 function quest8(){
- let msg='';
- if(mode==='play'&&!paused&&P.x<760&&!$v('call16').textContent){
+ let msg=inCity?City.tip():'';
+ if(!inCity&&mode==='play'&&!paused&&P.x<760&&!$v('call16').textContent){
  const age=openingBell===null?-1:time-openingBell;
  if(age<0)msg=P.x>323?'ارجع للجرس على الشمال':'اضرب الجرس بالسيف';
  else if(age>2.45&&!echoGift&&P.x<407)msg=atkCharging&&atkCharge>=.67?'سيب السيف عشان تسحب الأشواك':'اشحن السيف عشان تسحب الأشواك';
  else if(echoGift&&P.x<476&&P.y>351&&plate15()>.95)msg='الطريق آمن • اطلع على منصة القفز';
  else if(P.x>546&&P.y<316&&enemies[0]?.alive)msg='راقب اندفاعة الزاحف واضربه لما يتعب';
  }
- msg=tr16(msg);if(tip8.textContent!==msg)tip8.textContent=msg;
+ if(!inCity)msg=tr16(msg);if(tip8.textContent!==msg)tip8.textContent=msg;
  if(dash8._v!==voidCharge){dash8._v=voidCharge;dash8.style.setProperty('--nova',voidCharge*3.6+'deg');dash8.classList.toggle('ready',voidCharge>=100)}
 }
 const haloCache162=new Map();
@@ -615,7 +617,7 @@ function field8(t){
  const x=P.x+17-camX,y=P.y+2,q=atkCharging?clamp(atkCharge/.7,0,1):0;
  ctx.save();ctx.translate(x,y);
  if(q>.05&&quality<2&&!gustReduced){
- const c=lens8.getContext('2d'),m=ctx.getTransform(),r=86;
+ const c=lens8.getContext('2d'),m=ctx.getTransform(),r=74+q*17;
  if(!field8.last163||quality===0||t-field8.last163>.031||Math.abs(m.e-field8.x163)+Math.abs(m.f-field8.y163)>5){
   c.clearRect(0,0,216,216);c.drawImage(cv,m.e-r*scale,m.f-r*scale,2*r*scale,2*r*scale,0,0,216,216);
   field8.last163=t;field8.x163=m.e;field8.y163=m.f
@@ -623,15 +625,16 @@ function field8(t){
  const layer=field8.soft??=document.createElement('canvas');
  if(layer.width!==216)layer.width=layer.height=216;
  const g=layer.getContext('2d');
- for(let i=0;i<5;i++){
- let radius=107-i*16,z=108*(1+q*(.024+.035*i)*(1+.14*Math.sin(t*5-i)));
- g.globalCompositeOperation='source-over';g.clearRect(0,0,216,216);g.drawImage(lens8,108-z,108-z,z*2,z*2);
+ const layers=quality===0?6:3;
+ for(let i=0;i<layers;i++){
+ let k=i/(layers-1),radius=107-69*k,z=108*(1+q*(.021+.33*k*k)*(1+.085*Math.sin(t*4-i)));
+ g.globalCompositeOperation='source-over';g.clearRect(0,0,216,216);g.save();g.translate(108,108);g.rotate(q*k*k*.14);g.drawImage(lens8,-z,-z,z*2,z*2);g.restore();
  g.globalCompositeOperation='destination-in';let grad=g.createRadialGradient(108,108,radius-36,108,108,radius);
  grad.addColorStop(0,'white');grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(0,0,216,216);
  ctx.drawImage(layer,-r,-r,2*r,2*r)
  }
  }
- ctx.globalCompositeOperation='lighter';halo8(0,0,55+q*83,q>.35?'#ff923895':'#259fff65');
+ ctx.globalCompositeOperation='lighter';halo8(0,0,53+q*54,q>.15?'#ff923866':'#259fff45');
  if(q>0||P.dash>0&&P.super16){
  const boost=P.dash>0&&P.super16,k=boost?1:q;
  ctx.rotate(-.24+.07*Math.sin(t*2));ctx.globalAlpha=k*.86;
@@ -656,7 +659,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
    else if(avg<(quality===2?.01715:.014)&&quality>0){quality--;_qCool=6;viewW=0;resize()}}}
  if(hitstop>0){hitstop-=dt;dt*=.07} // هيت ستوب: الزمن يبطأ لحظة الضربة
  if(slowT>0){slowT-=dt;dt*=.42} // slow بسيط بعد الـreflect يخلي ردة الفعل تتحس
- if(mode==='play'&&!paused){const slices=Math.max(1,Math.ceil(dt/.017)),h=dt/slices;for(let i=0;i<slices&&mode==='play'&&!paused;i++){update(h);if(!dojo)update13(h);tick9();updateFx(h)}}
+ if(mode==='play'&&!paused){const slices=Math.max(1,Math.ceil(dt/.017)),h=dt/slices;for(let i=0;i<slices&&mode==='play'&&!paused;i++){update(h);if(!dojo&&!inCity)update13(h);tick9();updateFx(h)}}
  else if(mode==='replay'){replay.age+=dt;
   if(!ghosts.length||!replay.max){if(replay.age>1.6)finishReplay()}
   else{replay.fi+=dt*(replay.speed||42);const xs=[];

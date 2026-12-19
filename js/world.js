@@ -229,13 +229,16 @@ function trigger13(key,on,loc,fx){
 function age13(key){return scenes13[key]===undefined?-1:time-scenes13[key]}
 function update13(dt){
  trigger13('unlocked',plate15()>.93,390,'rock');
- if(scenes13.unlocked===time&&camX<500)burst(389,468,'#89faff',11,65);
+ if(scenes13.unlocked===time)LivingWorld.event("beacon",348,300);if(scenes13.unlocked===time&&camX<500)burst(389,468,'#89faff',11,65);
 
  trigger13('gear',crate.latched,2720,'rock');
  trigger13('fall',rope.cut,4200,'break');
  if(bell.on&&scenes13.tide===undefined)floater(6415,335,'اعبر لما السِنَان تنزل والنور يبقى سماوي','#bcfffa');
  trigger13('tide',bell.on,6310,'flight');
  trigger13('impact',dropPlat.landed,4230,'rock');
+ if(scenes13.impact===time)LivingWorld.event('rock',4230,440);
+ if(scenes13.gear===time)LivingWorld.event('beacon',2720,240);
+ if(scenes13.tide===time)LivingWorld.event('bell',6310,300);
  if(openingBell===null)return;
  const a=time-openingBell;
  stepBridge16(a)
@@ -685,7 +688,7 @@ function drawWorldBack(t){
  ctx.restore()}
  ctx.save();ctx.globalAlpha=.35;
  tiles(.17,539,185,(i,x)=>{let y=293+lrnd(i,55)*44;part13(1,x,y-73,68,221);part13(0,x+269,y+109,546,254)});
- ctx.restore();depth12(t);
+ ctx.restore();depth12(t);if(mode==="play")LivingWorld.distant(false);
  sanctuary15(a,f,t);
  if(camX<2000){
  const depth=1-ease13((camX-1300)/700);
@@ -740,7 +743,7 @@ function drawOpeningBell(t){if(v7OpeningBell(t))return;
 /* Little Void – visual pass. All routines below render only. */
 const biomePaint=new Image();biomePaint.src="assets/biomePaint-1.webp";
 const stoneCreatures=new Image();stoneCreatures.src="assets/stoneCreatures-1.webp";
-const newVoid=new Image();newVoid.src="assets/newVoid-1.webp";
+const newVoid=new Image();newVoid.src="assets/void/60790.webp";
 const menuURL='assets/bellArt-1.webp';
 document.documentElement.style.setProperty('--cover','url('+menuURL+')');
 const bossTrackTone='#fa9a91';
@@ -1224,7 +1227,7 @@ function drawV7EnemyChargeCue(e,t){
  }
  ctx.restore();
 }
-function v7ChargeNearby(){if(dojo)return lesson===3&&block161.alive;
+function v7ChargeNearby(){if(inCity)return City.near();if(dojo)return lesson===3&&block161.alive;
  const px=P.x+17,py=P.y+17;
  for(const s of chargeSeals)if(s.alive&&Math.abs(px-s.x-s.w*.5)<144&&py>s.y-48&&py<s.y+s.h+42)return true;
  for(const e of enemies){
@@ -1403,47 +1406,20 @@ function drawGems(cx,cy,alpha,t,front,live){
   ctx.moveTo(0,-sz);ctx.lineTo(sz*.55,0);ctx.lineTo(0,sz);ctx.lineTo(-sz*.55,0);ctx.fill();ctx.restore()}}
 // Islam's five gold overlays. Identical crop and scale keep pupils registered;
 // the source PNG artwork (including its own transparency) is not redrawn.
-const v7GoldEyes=Object.fromEntries(Object.entries({"calm":"assets/gold-1.webp","happy":"assets/gold-2.webp","angry":"assets/gold-3.webp","sad":"assets/gold-4.webp","wow":"assets/gold-5.webp"}).map(([m,src])=>{
- const eye=new Image();eye.src=src;return [m,eye];
-}));
 function v7EyeEase(t,start,end){
  const u=clamp((t-start)/(end-start),0,1);return u*u*(3-2*u);
 }
-function v7HeldEyeArt(amount,now,previous){
- const key={laugh:'happy',happy:'happy',sad:'sad',wow:'wow',calm:'calm'};
- // Keep a recent non-focus reaction as we enter the wind-up. In the middle
- // of a held attack the eyes focus; at full charge the star iris reads as ready.
- const reaction=now==='sad'||now==='happy'?key[now]:(key[previous]||'calm');
- if(amount<.25)return [reaction,'angry',v7EyeEase(amount,.095,.25)];
- return ['angry','wow',v7EyeEase(amount,.555,.695)];
-}
-function v7DrawHeldEyes(cx,cy,ex,ey,alpha,amount){
- const holdAlpha=v7EyeEase(amount,.022,.105);
- VoidArt.eyes(ctx,cx+ex,cy+1+ey,'angry',1,alpha*holdAlpha,1);
- return holdAlpha;
-}
-
 function drawEyes(cx,cy,ex,ey,bl,alpha,t,live){
- if(live&&atkCharging&&mode==='play'){
-  const gold=v7DrawHeldEyes(cx,cy,ex,ey,alpha,atkCharge);if(gold>.1)drawMouth162(ctx,'angry',cx+ex*.72,cy+9.8+ey*.4,t,alpha*gold);
-  if(gold>=.998)return;
-  alpha*=1-gold;
- }
- // تنقّل سلس جدًا بين التعبيرات: تلاشي ناعم + تغيّر حجم تدريجي + انضغاطة خفيفة في المنتصف
- // فتبان العين نفسها بتتغير، بلا frame باين بين عين وعين
- const key=m=>m==='laugh'?'happy':m;
- const dims=m=>{const im=eyeSprites[key(m)];const ew=m==='wow'?32:30;
-  return[ew,im&&im.naturalWidth?ew*im.naturalHeight/im.naturalWidth:14]};
- const f=live?moodFade:1,sm=f*f*(3-2*f); // smoothstep
- const drawOne=(m,a,ew,eh,sq)=>{const im=eyeSprites[key(m)];
-  if(a<=0.003)return;
-  ctx.save();ctx.translate(cx+ex,cy+1+ey);
-  ctx.scale(1,Math.max(.1,sq)*(m==='calm'||m==='wow'?Math.max(.08,bl):1));
-  VoidArt.eyes(ctx,0,0,m,1,alpha*a);ctx.restore()};
- if(live&&f<1){const[aw,ah]=dims(prevMood),[bw,bh]=dims(mood);
-  const ew=lerp(aw,bw,sm),eh=lerp(ah,bh,sm),sq=1-.22*Math.sin(Math.PI*f);
-  drawOne(prevMood,1-sm,ew,eh,sq);drawOne(mood,sm,ew,eh,sq)}
- else{const[ew,eh]=dims(live?mood:'calm');drawOne(live?mood:'calm',1,ew,eh,1)}
+ const hold=live&&atkCharging&&mode==='play';
+ const focus=hold?v7EyeEase(atkCharge,.07,.19):0;
+ const heat=hold?v7EyeEase(atkCharge,.035,.125):0;
+ const fade=live?moodFade*moodFade*(3-2*moodFade):1;
+ const draw=(m,k)=>VoidArt.eyes(ctx,cx+ex*.77,cy+.75+ey*.8,m,m==='calm'||m==='wow'?bl:1,k*alpha,heat);
+ if(fade<1)draw(prevMood,(1-fade)*(1-focus));
+ draw(live?mood:'calm',fade*(1-focus));
+ if(focus>0)draw('angry',focus);
+ if(hold)return;
+ const f=fade;
  if(live&&mood==='sad'&&f>.5){ctx.save();ctx.globalAlpha=(f-.5)*2;ctx.fillStyle='rgba(165,243,252,.95)';
   ctx.beginPath();ctx.ellipse(cx-8+ex,cy+9+((t*24)%8),1.7,2.7,0,0,6.29);ctx.fill();ctx.restore()}
  if(live&&!atkCharging&&(mood==='happy'||mood==='laugh'||mood==='wow'||mood==='sad')&&f>.5){
@@ -2091,9 +2067,9 @@ function v7HangingBell(t){
  if(bell.on){ctx.fillStyle='#b7fcf1';ctx.beginPath();ctx.arc(0,-11,2.2,0,6.283);ctx.fill()}
  ctx.restore();return true;
 }
-function v7Checkpoints(t){
+function v7Checkpoints(t,points=checkpoints){
  if(!v7Loaded(1)||!v7Loaded(2))return false;
- for(const c of checkpoints){if(!viewNear(c.x,c.w,110))continue;
+ for(const c of points){if(!viewNear(c.x,c.w,110))continue;
   const x=c.x+22-camX,y=c.y+84,on=c.on,near=clamp(1-Math.hypot(P.x+17-c.x-22,P.y+17-c.y-42)/190,0,1);
   const pulse=c.touch||0;ctx.save();ctx.translate(x,y);
   if(on){const beam=ctx.createLinearGradient(0,-160,0,-11);beam.addColorStop(0,'#8ae9d900');beam.addColorStop(1,'#83ddd55d');

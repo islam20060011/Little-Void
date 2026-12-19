@@ -100,7 +100,7 @@ const media9={"score": "audio/score.mp3", "pulse": "audio/pulse.mp3", "gong": "a
  state.buffers={};
  const decode=k=>{return fetch(media9[k]).then(r=>{if(!r.ok)throw Error(k);return r.arrayBuffer()}).then(bytes=>AC.decodeAudioData(bytes)).then(b=>state.buffers[k]=b)};
  for(const key of Object.keys(media9).slice(4))decode(key).catch(()=>{});decode('gong').catch(()=>{});
- for(const k of ['score','pulse','battle']){
+ Object.assign(media9,{city:'city/0.mp3',hourkeeper:'city/1.mp3'});for(const k of ['score','pulse','battle','city','hourkeeper']){
  const song=new window.Audio(),gain=AC.createGain();
  song.preload=k==='score'?'auto':'none';song.src=media9[k];song.loop=true;gain.gain.value=0;AC.createMediaElementSource(song).connect(gain);gain.connect(state.bed);state[k]={song,gain}
  }
@@ -136,17 +136,20 @@ const media9={"score": "audio/score.mp3", "pulse": "audio/pulse.mp3", "gong": "a
  function transport(){
  syncMute();if(!state.master||AC.state!=='running')return;
  const menu161=mode==='menu',play=!document.hidden&&!paused&&(mode==='play'||mode==='replay'||menu161),age=openingBell===null?99:time-openingBell;
+ if(inCity&&!state.cityLive)state.city.song.currentTime=0;
+ if(inCity&&City.boss&&!state.duel17)state.hourkeeper.song.currentTime=0;
+ state.cityLive=inCity;state.duel17=inCity&&City.boss;
  const danger=enemies.some(e=>e.alive&&Math.abs(e.x-P.x)<(e.type==='boss'?680:320)&&Math.abs(e.y-P.y)<260);
  to(state.bed.gain,play?music.value/100:0,.14);to(state.fx.gain,play?fx.value/100:0,.05);
  const boss=enemies.find(e=>e.type==='boss'&&e.alive&&e.state!=='sleep'),duel=!menu161&&!!boss&&P.x>9050;
- const passage=!menu161&&!duel&&!bossDefeated&&P.x>(state.passage153?7580:7830);
- if(!menu161&&P.x>7100&&!state.warmPass){state.warmPass=true;state.pulse.song.preload='auto'}
- if(!menu161&&P.x>8650&&!state.warmBoss){state.warmBoss=true;state.battle.song.preload='auto'}
+ const passage=!inCity&&!menu161&&!duel&&!bossDefeated&&P.x>(state.passage153?7580:7830);
+ if(!menu161&&!inCity&&P.x>7100&&!state.warmPass){state.warmPass=true;state.pulse.song.preload='auto'}
+ if(!menu161&&!inCity&&P.x>8650&&!state.warmBoss){state.warmBoss=true;state.battle.song.preload='auto'}
  if(duel&&!state.duel14){state.battle.song.currentTime=0;sound9('break')}
  if(passage&&!state.passage153)state.pulse.song.currentTime=0;
  if(mode==='play'&&!dojo&&time<(state.last153??0))state.score.song.currentTime=0;
  state.last153=time;state.duel14=duel;state.passage153=passage;
- for(const [track,level] of [[state.score,menu161?.39:duel||passage?0:age<3.75?.29:danger?1.03:.91],[state.pulse,passage?.96:0],[state.battle,duel?.95+boss.phase*.035:0]]){
+ for(const [track,level] of [[state.city,inCity&&!City.boss?.69:0],[state.hourkeeper,inCity&&City.boss?.77:0],[state.score,inCity?0:menu161?.39:duel||passage?0:age<3.75?.29:danger?1.03:.91],[state.pulse,passage?.96:0],[state.battle,duel?.95+boss.phase*.035:0]]){
  const {song,gain}=track,active=play&&!muted&&Number(music.value)>0&&level>0;
  to(gain.gain,active?level:0,play?(age<3.75?.12:.39):.1);
  if(active&&song.paused&&!song.error&&!track.pending){track.pending=true;song.play().catch(()=>{}).finally(()=>track.pending=false)}

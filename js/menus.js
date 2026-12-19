@@ -54,7 +54,11 @@ function choose16(i,user=true){
  const el=items16[idx16];focus16=el.dataset.go;
  if(user){at16=performance.now();el.scrollIntoView({block:'nearest',inline:'nearest'})}
  if(page16==='map'&&focus16?.startsWith('node')){
- const j=Number(focus16.slice(4));hub.querySelector('.cap16').textContent='0'+(j+1)+'　/　06';$v('task16').textContent=j?'':L('اهزم حارس الشق  ·  ٣ دقائق أو أقل  ·  ٩ وفيات أو أقل  ·  ٨ شظايا على الأقل','Defeat the Rift Guardian  ·  3:00 or less  ·  Up to 9 deaths  ·  8+ shards');$v('mapText16').innerHTML=j===1?L('المدينة المعلّقة · العب المرحلة الثانية','The Hanging City · Play stage two'):j?stages16[j][+en16]+' · '+L('مغلقة — قيد التطوير','Locked · In development'):(record16.tries?L('سبق لعبها','Played')+(record16.best?'　'+L('أفضل وقت ','Best time ')+timer16(record16.best):''):L('ابدأ رحلتك من جرس القرية','Begin at the village bell'))
+ const j=Number(focus16.slice(4));
+ const launch=$v('playSelected');launch.dataset.stage=focus16;
+ launch.disabled=j>1;
+ launch.textContent=j===1?(City.saved()?L('تابع المرحلة الثانية','Resume Stage 2'):L('ابدأ المرحلة الثانية','Play Stage 2')):j?L('مغلقة','Locked'):L('ابدأ المرحلة الأولى','Play Stage 1');
+ hub.querySelector('.cap16').textContent='0'+(j+1)+'　/　06';$v('task16').textContent=j?'':L('اهزم حارس الشق  ·  ٣ دقائق أو أقل  ·  ٩ وفيات أو أقل  ·  ٨ شظايا على الأقل','Defeat the Rift Guardian  ·  3:00 or less  ·  Up to 9 deaths  ·  8+ shards');$v('mapText16').innerHTML=j===1?L('المدينة المعلّقة · العب المرحلة الثانية','The Hanging City · Play stage two'):j?stages16[j][+en16]+' · '+L('مغلقة — قيد التطوير','Locked · In development'):(record16.tries?L('سبق لعبها','Played')+(record16.best?'　'+L('أفضل وقت ','Best time ')+timer16(record16.best):''):L('ابدأ رحلتك من جرس القرية','Begin at the village bell'))
  }
 }
 function bind16(root,sel='[data-go]',i=0){
@@ -75,9 +79,9 @@ function show16(key,i=0){
  let out='';
  if(key==='home'){
  out='<section class="home16"><div class="word16" aria-label="Little Void"><small>LITTLE</small><span class="brand16"><span class="metal16">V</span><i class="eclipse16" aria-hidden="true"></i><span class="metal16">ID</span></span></div><div class="rune16">'+L('صدى الجرس','Echo of the Bell')+'</div>'+
- ['new','map','ach','settings','practice'].map((v,k)=>bt(v,jewel161(menuS16[k])+L(['لعبة جديدة','خريطة العوالم','الإنجازات','الإعدادات','تدريب'][k],['New Game','World Map','Achievements','Settings','Practice'][k]),'menu16')).join('')+'</section><div class="bottom16"><span>V16.8　'+(storeOK?'':'SESSION ONLY')+'</span><span>'+L('الأسهم للتنقّل　·　Enter / A للتأكيد','Arrows to navigate　·　Enter / A to select')+'</span></div>'
+ ['new','map','ach','settings','practice'].map((v,k)=>bt(v,jewel161(menuS16[k])+L(['لعبة جديدة','خريطة العوالم','الإنجازات','الإعدادات','تدريب'][k],['New Game','World Map','Achievements','Settings','Practice'][k]),'menu16')).join('')+'</section><div class="bottom16"><span>V17.0　'+(storeOK?'':'SESSION ONLY')+'</span><span>'+L('الأسهم للتنقّل　·　Enter / A للتأكيد','Arrows to navigate　·　Enter / A to select')+'</span></div>'
  }else if(key==='map'){
- out=sheet('01　/　06',L('خريطة العوالم','World Map'),'<div class="atlas16"><svg class="orbit" viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M90 220 C170 220 166 100 254 100 S340 220 417 220 S500 100 581 100 S660 220 745 220 S820 100 909 100" fill="none" stroke="#fdd593" stroke-width="1.8" stroke-dasharray="4 6"/></svg>'+stages16.map((a,k)=>bt('node'+k,'<span class="seal16"><canvas class="vista" width="180" height="180"></canvas>'+sig16(k)+(k?'<canvas class="padlock" width="128" height="128"></canvas>':'')+'</span><b>'+a[+en16]+'</b>'+(!k&&record16.tries?stars16(record16.stars):''),'node16 '+(k?'locked16':'open16'))).join('')+'</div><div id="mapText16" aria-live="polite"></div><div class="dim16" id="task16"></div>'+row(bt('node0',L('ابدأ المرحلة الأولى','Play Stage 1'))+back))
+ out=sheet('01　/　06',L('خريطة العوالم','World Map'),'<div class="atlas16"><svg class="orbit" viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M90 220 C170 220 166 100 254 100 S340 220 417 220 S500 100 581 100 S660 220 745 220 S820 100 909 100" fill="none" stroke="#fdd593" stroke-width="1.8" stroke-dasharray="4 6"/></svg>'+stages16.map((a,k)=>bt('node'+k,'<span class="seal16"><canvas class="vista" width="180" height="180"></canvas>'+sig16(k)+(k?'<canvas class="padlock" width="128" height="128"></canvas>':'')+'</span><b>'+a[+en16]+'</b>'+(!k&&record16.tries?stars16(record16.stars):''),'node16 '+(k?'locked16':'open16'))).join('')+'</div><div id="mapText16" aria-live="polite"></div><div class="dim16" id="task16"></div>'+row(bt('playSelected',L('ابدأ المرحلة الأولى','Play Stage 1')).replace('<button','<button id="playSelected"')+back))
  }else if(key==='ach'){
  out=sheet(record16.ach.length+'　/　6',L('أوسمة فويد','Void’s Medals'),'<div class="dim16">'+L('اختر وسامًا حصلت عليه ليظهر بجوار شريط التقدّم.','Equip an earned medal to display it beside the progress bar.')+'</div><div class="awards16">'+awards16.map((a,j)=>bt('award'+j,jewel161(sig16(j))+'<b>'+a[+en16]+(record16.badge===j?' ✓':'')+'</b><span class="dim16">'+a[2+(+en16)]+'</span>','award16 '+(record16.ach.includes(j)?'earned16':''))).join('')+'</div>'+back)
  }else if(key==='settings'){
@@ -85,22 +89,25 @@ function show16(key,i=0){
  let slider=(id,label)=>'<label class="setting16" data-go="'+id+'"><b>'+label+'</b><span><input dir="ltr" type="range" value="'+$v(id).value+'" aria-label="'+label+'"><output>'+$v(id).value+'</output></span></label>';
  out=sheet('LITTLE VOID',L('الإعدادات','Settings'),opt('lang',L('اللغة','Language'),L('العربية','English'))+opt('quality',L('جودة الصورة','Graphics'),gfxSelect.selectedOptions[0].text)+slider('music9',L('الموسيقى','Music'))+slider('fx9',L('المؤثرات','Effects'))+opt('mute',L('الصوت','Sound'),muted?L('مكتوم','Muted'):L('مفعّل','On'))+opt('ghost',L('إعادة الأشباح','Ghost replay'),replays16?L('مفعّلة','On'):L('متوقفة','Off'))+row(bt('full',L('ملء الشاشة','Fullscreen'))+bt('credits',L('عن اللعبة','Credits'))+back),true)
  }else if(key==='credits'){
- out=sheet('LITTLE VOID',L('الموسيقى','Music'),$v('credits14').innerHTML+row(back),true)
+ out=sheet('LITTLE VOID',L('الموسيقى','Music'),$v('credits14').innerHTML+'<br><bdi>II · Sails of the Meridian · The Thirteenth Hour</bdi>'+row(back),true)
  }else if(key==='practice'){
  out=sheet(passed161.length+' / 5',L('مرصد التدريب','Training Observatory'),school161(bt)+back)
  }else if(key==='encounters'){
  out=sheet('LITTLE VOID',L('تدريب على المواجهات','Encounter Practice'),'<div class="dim16">'+L('التدريب لا يغيّر النجوم أو الإنجازات.','Practice does not affect stars or achievements.')+'</div><div class="awards16">'+tags16().map((s,j)=>bt('trial'+j,s,'award16')).join('')+'</div>'+back)
+ }else if(key==='cityWin'){
+ const item=(a,x)=>'<div>'+a+'<strong>'+x+'</strong></div>';
+ out=sheet('02　/　06',L('استعادت المدينة نبضها','The city awakens'),'<div class="stats16">'+item(L('الوقت','Time'),timer16(time))+item(L('الوفيات','Deaths'),deaths)+item(L('الشظايا','Shards'),shardCount+' / 48')+'</div>'+row(bt('cityAgain',L('العب مجددًا','Replay'))+bt('map',L('الخريطة','World Map'))+bt('home',L('الرئيسية','Main Menu'))))
  }else if(key==='win'){
  const stat=(a,x,b,o)=>'<div>'+a+'<strong>'+x+'</strong><small>'+(o?'✓ ':'')+b+'</small></div>';
- out=sheet(trial16?'PRACTICE':'01　/　06',trial16?L('اكتمل التدريب','Practice Complete'):L('اكتملت المرحلة','Stage Clear'),(trial16?'':stars16(rating16,'big16'))+'<div class="stats16">'+stat(L('الوقت','Time'),timer16(time),L('٣ دقائق أو أقل','3:00 or less'),time<=180)+stat(L('الوفيات','Deaths'),deaths,L('٩ أو أقل','9 or fewer'),deaths<=9)+stat(L('الشظايا','Shards'),shardCount+' / '+shards.length,L('٨ على الأقل','8 or more'),shardCount>=8)+'</div><div class="dim16">'+(record16.best?L('أفضل وقت ','Best time ')+'<bdi>'+timer16(record16.best)+'</bdi>　·　':'')+L('أطول سلسلة ضربات ','Best combo ')+bestCombo+'</div>'+row(bt('again',L('العب مجددًا','Play Again'))+bt('map',L('الخريطة','World Map'))+bt('home',L('الرئيسية','Main Menu'))))
+ out=sheet(trial16?'PRACTICE':'01　/　06',trial16?L('اكتمل التدريب','Practice Complete'):L('اكتملت المرحلة','Stage Clear'),(trial16?'':stars16(rating16,'big16'))+'<div class="stats16">'+stat(L('الوقت','Time'),timer16(time),L('٣ دقائق أو أقل','3:00 or less'),time<=180)+stat(L('الوفيات','Deaths'),deaths,L('٩ أو أقل','9 or fewer'),deaths<=9)+stat(L('الشظايا','Shards'),shardCount+' / '+shards.length,L('٨ على الأقل','8 or more'),shardCount>=8)+'</div><div class="dim16">'+(record16.best?L('أفضل وقت ','Best time ')+'<bdi>'+timer16(record16.best)+'</bdi>　·　':'')+L('أطول سلسلة ضربات ','Best combo ')+bestCombo+'</div>'+row((trial16?'':bt('node1',L('المرحلة الثانية','Stage 2')))+bt('again',L('العب مجددًا','Play Again'))+bt('map',L('الخريطة','World Map'))+bt('home',L('الرئيسية','Main Menu'))))
  }
  hub.innerHTML=out+'<button class="wide161" aria-label="'+L('ملء الشاشة','Fullscreen')+'">'+uiIcon('<path d="M3 10V3H10M14 3H21V10M21 14V21H14M10 21H3V14"/>')+'</button>';hub.querySelector('.wide161').onclick=toggleFullscreen;hub.scrollTop=0;bind16(hub,'[data-go]',i);
  if(key==='map'){
- const city=hub.querySelector('[data-go=node1]');city.classList.remove('locked16');city.classList.add('cityPreview','open16');city.setAttribute('aria-label',L('المدينة المعلّقة','The Hanging City'));city.querySelector('b').textContent=L('المدينة المعلّقة · 02','Hanging City · 02')+(fetch16('rafraf',0)?' ✓':'');
+ const city=hub.querySelector('[data-go=node1]');city.classList.remove('locked16');city.classList.add('cityPreview','open16');city.setAttribute('aria-label',L('المدينة المعلّقة','The Hanging City'));city.querySelector('b').textContent=L('المدينة المعلّقة · 02','Hanging City · 02')+(fetch16('hourkeeper',0)?' ✓':'');
  hub.querySelectorAll('.node16').forEach((el,k)=>{
  el.style.cssText='--x:'+(9+16.37*k)+'%;--y:'+(k%2?31:63)+'%;--a:'+([23,77,77,23,23,77][k])+'%;--b:'+(17+33*Math.floor(k/2))+'%';
- const c=el.querySelector('.vista').getContext('2d'),im=[hero16,p10,hall,p10,hero16,hero16][k];
- const paintView=()=>{const [x,y,z]=[[.317,.19,.32],[0,0,.45],[.28,.12,.43],[.54,.52,.31],[0,.05,.31],[.411,0,.155]][k],d=z*im.naturalWidth;
+ const c=el.querySelector('.vista').getContext('2d'),im=[hero16,City.sky,hall,p10,hero16,hero16][k];
+ const paintView=()=>{const [x,y,z]=[[.317,.19,.32],[.39,0,.33],[.28,.12,.43],[.54,.52,.31],[0,.05,.31],[.411,0,.155]][k],d=z*im.naturalWidth;
  c.filter='hue-rotate('+[0,0,10,92,205,323][k]+'deg)';c.drawImage(im,x*im.naturalWidth,y*im.naturalHeight,d,d,0,0,180,180)};
  if(im.naturalWidth)paintView();else im.addEventListener('load',paintView,{once:true})
  });
@@ -113,12 +120,16 @@ function launch16(index=0){
  trial16=index;$v('trial10').selectedIndex=index;$v('playBtn').click();window.resume13?.()
 }
 function action16(v,d=1){
+ if(v==='playSelected'&&$v('playSelected').disabled)return;
+ if(v==='playSelected')return action16($v('playSelected').dataset.stage||'node0');
+ if(v==='cityAgain')return City.enter(true);
+
  if(v==='encounters'){show16(v);return}
  if(page16==='encounters'&&v==='back'){show16('practice',5);return}
  if(v?.startsWith('drill')){lesson=+v.slice(5);dojo=true;document.body.classList.add('training');launch16();return}
  if(!v)return;
  if(v==='back'){if(page16==='credits')show16('settings',7);else show16('home',({map:1,ach:2,settings:3,practice:4})[page16]||0);return}
- if(v.startsWith('node')){if(v==='node0')launch16();else if(v==='node1')location.assign('./city/index.html');return}
+ if(v.startsWith('node')){if(v==='node0')launch16();else if(v==='node1')City.enter();return}
  if(v.startsWith('trial')){launch16(+v.slice(5));return}
  if(v.startsWith('award')){let n=+v.slice(5);if(record16.ach.includes(n)){record16.badge=record16.badge===n?-1:n;save16();show16('ach',n)}return}
  if(v==='again'){launch16(trial16);return}
@@ -163,7 +174,7 @@ function nav16(code){
  const other=items16.map((el,i)=>({i,r:el.getBoundingClientRect()})).filter(o=>o.i!==idx16&&Math.abs(o.r.top-rect.top)<Math.max(10,rect.height*.6)&&(o.r.left-rect.left)*d>1).sort((a,b)=>Math.abs(a.r.left-rect.left)-Math.abs(b.r.left-rect.left));
  if(other.length){choose16(other[0].i);return}
  }
- if(page16==='map'&&code==='down'&&idx16<6){choose16(6);return}
+ if(page16==='map'&&code==='down'&&idx16<6){choose16(idx16<2?6:7);return}
  if(page16==='map'&&code==='up'&&idx16>=6){choose16(0);return}
  if(['ach','practice','encounters'].includes(page16)&&code==='down'&&idx16+step>=items16.length&&idx16!==items16.length-1){choose16(items16.length-1);return}
  choose16(idx16+step*d)
@@ -233,7 +244,7 @@ function sky161(w,h,t){
  if(ledge>area*.82)ledge=area*.82;
  return [x,ledge-ss*24,ss,ledge]
 }
-// V16.8 interaction: animation state uses elapsed time; it never deforms the body.
+// V17.0 interaction: animation state uses elapsed time; it never deforms the body.
 let menuHero162={x:0,y:0,heat:0,phase:0,face:1,follow:1,emotion:'calm',old:'calm',blend:1,last:0};
 let smoke162;
 function smokeCloud162(){
@@ -287,10 +298,10 @@ function title16(t){
  if(turning)s.face=spark==='left'?-1:1;
  let charge=held&&!turning&&spark==='tap'?clamp((elapsed-.11)/.62,0,1):held&&spark==='down'?clamp(elapsed/.62,0,1):!held&&spark==='charge'?e*.95:0;
  s.x+=(dx-s.x)*ease;s.y+=(dy-s.y)*ease;s.heat+=(charge-s.heat)*(1-Math.exp(-dt*9));s.phase+=(phase-s.phase)*ease;
- let react=s.heat>.13?'angry':turning&&e>.04?'wow':spark==='tap'&&e>.04?'happy':spark==='up'&&e>.04?'wow':spark==='down'&&e>.04?'angry':focus16==='ach'?'happy':focus16==='practice'?'wow':age>14?'sad':'calm';
+ let react=s.heat>.13?'angry':turning&&e>.04?'wow':spark==='tap'&&e>.04?'happy':spark==='up'&&e>.04?'wow':spark==='down'&&e>.04?'angry':focus16==='ach'?'happy':focus16==='practice'?'wow':age>14&&age%14<2.6?'sad':'calm';
  if(react!==s.emotion){s.old=s.emotion;s.emotion=react;s.blend=0}
  s.blend=Math.min(1,s.blend+dt*6);const blend=s.blend*s.blend*(3-2*s.blend);
- const bob=0;
+ const bob=gustReduced?0:-1.22+Math.sin(t*2.12)*1.22;
  starPos=[(x+s.x*ss)*viewW/w,(y+(s.y+bob)*ss)*viewH/h,ss*37*viewH/h];
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.translate(x,y);ctx.scale(ss,ss);penumbra12(s.x,24,35,4,.80);
  ctx.translate(s.x,s.y+bob);
@@ -391,7 +402,7 @@ function drawDojo(t){
  ctx.restore()
 }
 function earn16(n){
- if(trial16||record16.ach.includes(n))return;
+ if(inCity||trial16||record16.ach.includes(n))return;
  record16.ach.push(n);notice16.push(n);save16()
 }
 function announce16(title,txt,duration){
@@ -417,7 +428,7 @@ function tick16(){
 }
 function begin16(){
  titleBg162=null;title16.geom=null;_fpsN=_fpsAcc=_fpsT=0;
- trial16=dojo?99:$v('trial10').selectedIndex;run16={};if(!trial16){record16.tries++;save16()}
+ trial16=dojo?99:$v('trial10').selectedIndex;run16={};if(!trial16&&!inCity){record16.tries++;save16()}
  hub.hidden=gh.hidden=true;document.body.classList.remove('hub16','replay16');
  items16=[];callUntil16=until16=0;notice16=[];P.super16=false;P.defer16=0;particles=[];rings=[];trail=[];rifts=[];floaters=[];prefix=null;
  for(let x of ['call16','prize16','medal16'])$v(x).innerHTML='';
@@ -442,4 +453,4 @@ function tr16(s){if(!en16)return s.replace('اضغط داش عند الحاجز'
  if(s.includes('نواة مكشوفة'))return 'Core exposed • '+s.replace(/[^0-9−-]/g,'');
  if(dictionary16[s])return dictionary16[s];if(/[ء-ي]/.test(s))return s.includes('نواة')?'Core exposed!':s.replace(/[ء-يً-ْ]+/g,'').trim();return s}
 
-makeEnemies();makeShards();requestAnimationFrame(frame);
+makeEnemies();makeShards();if(location.hash==='#city')City.enter();requestAnimationFrame(frame);

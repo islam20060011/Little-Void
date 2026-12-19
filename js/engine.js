@@ -2,11 +2,12 @@
 
 'use strict';
 const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:false});
+let inCity=false;
 let W=960;const H=540;let scale=1,ox=0,oy=0,viewW=0,viewH=0;
 const coarseRender=matchMedia('(pointer:coarse)').matches;
 let gfxMode='auto';try{const kept=localStorage.getItem('lv-detail-v6');if(['auto','high','fast'].includes(kept))gfxMode=kept}catch(_){}
 let quality=gfxMode==='high'?0:gfxMode==='fast'?2:coarseRender?1:0;
-const QSCALE=[1.3,.96,.76],QPCAP=[150,84,52],QPIX=[1150000,850000,560000]; // الموبايل يبدأ أخف ويرتقي لو الأداء سمح // جودة تلقائية: دقة رسم وحد جسيمات
+const QSCALE=[1.7,1.16,.83],QPCAP=[150,84,52],QPIX=[1960000,1080000,600000]; // الموبايل يبدأ أخف ويرتقي لو الأداء سمح // جودة تلقائية: دقة رسم وحد جسيمات
 // ملء جذري: أبعاد الكانفس = أبعاد نافذة العرض المرئية نفسها، والعرض المنطقي W مشتق منها بلا clamp ولا تقريب، فلا أشرطة سوداء قبل Full Screen أو بعده.
 function resize(){const vv=window.visualViewport;
  const vw=Math.max(1,Math.round(vv?vv.width:innerWidth)),vh=Math.max(1,Math.round(vv?vv.height:innerHeight));
@@ -25,12 +26,9 @@ addEventListener('fullscreenchange',scheduleResize);
 if(window.visualViewport){visualViewport.addEventListener('resize',scheduleResize);visualViewport.addEventListener('scroll',scheduleResize)}
 resize();
 const bodySprite=new Image();bodySprite.src='assets/bodySprite-1.webp';
-const eyeSprites={};for(const [k,f] of Object.entries({calm:'assets/eyeSprites-1.webp',sad:'assets/eyeSprites-2.webp',angry:'assets/eyeSprites-3.webp',happy:'assets/eyeSprites-4.webp',wow:'assets/eyeSprites-1.webp'})){const im=new Image();im.src=f;eyeSprites[k]=im}
 const gemSprites=['assets/gemSprites-1.webp','assets/gemSprites-2.webp','assets/gemSprites-3.webp','assets/gemSprites-4.webp','assets/gemSprites-5.webp','assets/gemSprites-6.webp','assets/gemSprites-7.webp','assets/gemSprites-8.webp','assets/gemSprites-9.webp'].map(u=>{const im=new Image();im.src=u;return im});
 // كل جوهرة مدار حي لوحدها: زاوية وسرعة ونصف قطر وحجم مختلف، عمق أمامي/خلفي
 const GEMS=[[.2,1.15,36,12,11],[1.5,.8,33,14,8],[2.6,1.45,38,10,7],[3.4,.65,31,15,9],[4.3,1.3,37,11,6],[5.1,.95,34,13,9],[5.9,1.6,39,10,6],[.9,.55,30,16,8],[2.0,1.05,35,12,10]];
-const deathSprites=["assets/deathSprites-1.webp", "assets/deathSprites-2.webp", "assets/deathSprites-3.webp", "assets/deathSprites-4.webp", "assets/deathSprites-5.webp", "assets/deathSprites-6.webp", "assets/deathSprites-7.webp", "assets/deathSprites-8.webp", "assets/deathSprites-9.webp"].map(s=>{const i=new Image();i.src=s;return i});
-const formSprites=["assets/formSprites-1.webp", "assets/formSprites-2.webp", "assets/formSprites-3.webp", "assets/formSprites-4.webp"].map(s=>{const i=new Image();i.src=s;return i});
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 /* ================= LEVEL — كل عنصر له سبب باين =================
@@ -174,7 +172,7 @@ const learnedSigns=new Set();try{for(const k of JSON.parse(localStorage.getItem(
 function learnSign(k){if(learnedSigns.has(k))return;learnedSigns.add(k);
  try{localStorage.setItem('lv-guide166',JSON.stringify([...learnedSigns]))}catch(e){}}
 let _collCache=null,_collKey='';
-function colliders(){if(dojo)return block161.alive?(dojoSolids163):floors;let mask=0;
+function colliders(){if(inCity)return City.platforms;if(dojo)return block161.alive?(dojoSolids163):floors;let mask=0;
  for(let i=0;i<gates.length;i++)if(gates[i].open>.98)mask|=1<<i;
  for(let i=0;i<chargeSeals.length;i++)if(chargeSeals[i].alive&&chargeSeals[i].gate)mask|=1<<(i+3);
  const key=Math.floor(time*20)*65536+mask*16+(P.dash>0?1:0)+(rope.cut?2:0)+(dropPlat.landed?4:0)+(bossDefeated?8:0);if(_collCache&&_collKey===key)return _collCache;let c=solids.concat(movers,crumbles.filter(c=>c.state!=='gone'),breakables.filter(b=>b.alive),chargeSeals.filter(x=>x.alive&&x.gate),
@@ -286,7 +284,7 @@ function addCombo(n=1){comboHits+=n;comboT=2.4;bestCombo=Math.max(bestCombo,comb
   document.getElementById('comboNum').textContent='×'+comboHits;
   c.style.transform='translateX(-50%) scale('+(1+Math.min(.35,comboHits*.03))+')';
   setTimeout(()=>c.style.transform='',90)}}
-function impact(x,y,strong){addCombo(1);hitstop=Math.max(hitstop,strong?.09:.045);shake=Math.max(shake,strong?7:4);
+function impact(x,y,strong){LivingWorld.event(strong?'break':'flash',x,y);addCombo(1);hitstop=Math.max(hitstop,strong?.09:.045);shake=Math.max(shake,strong?7:4);
  flash=Math.max(flash,strong?.20:.10);ring(x,y,'#a5f3fc',strong?82:54);ring(x,y,'#c084fc',strong?54:36);
  if(strong)ring(x,y,'#fde68a',104);
  burst(x,y,'#f0abfc',strong?26:15,strong?330:250);burst(x,y,'#67e8f9',10,210);burst(x,y,'#ffffff',strong?10:6,300);
@@ -297,7 +295,11 @@ function impact(x,y,strong){addCombo(1);hitstop=Math.max(hitstop,strong?.09:.045
 // ---------- game flow ----------
 function resetPlayer(){clearButtons163();P.defer16=0;P.super16=false;dashBuf=0;dashQueued=false;P.lastCut=-4;shieldCrystals=3;shieldInvuln=.9;rescue=null;safeSpot={x:respawn.x,y:respawn.y,face:1};P.x=respawn.x;P.y=respawn.y;P.vx=0;P.vy=0;P.face=1;P.atk=0;P.atkCd=0;P.dash=0;P.dashCd=0;P.dashSpent=false;P.jbuf=0;P.coyote=0;P.springT=0;P.ground=false;P.wall=0;P.wallSolid=null;dashBuf=0;dashQueued=false;atkCharge=0;atkCharging=false;atkPow=0;atkSources.clear();slowT=0;
  attempt=[[P.x,P.y,1]];recT=0;attemptFromStart=respawn.x<300;camX=clamp(P.x-W*.42,0,LEVEL_W-W)}
-function startGame(){guide166.until=0;guide166.sg=null;coach166.hidden=true;document.body.dataset.screen='play';begin16();mood=prevMood="calm";moodFade=1;moodT=0;scenes13={};chain13=[];events9=[];jump9=dash9=null;echoGift=echoHeld=false;voidCharge=0;paused=false;setPolishPauseIcon(false);document.body.classList.add('playing');document.body.classList.remove('paused');furthestX=0;routeDone=false;routeZoneLast='';lastRoute='';openingBell=null;openingEcho=false;bellDrift=0;renderCamY=0;camLead=0;document.getElementById('pauseMenu').classList.add('hidden');comboHits=0;comboT=0;bestCombo=0;deaths=0;hitsTaken=0;time=0;crystalShards=[];ghosts=[];orbs=[];deathMarks=[];shardCount=0;respawn={x:80,y:420};bossDefeated=false;shockwaves=[];meteors=[];meteorT=3;for(const cp of checkpoints){cp.on=false;cp.touch=0}bell.on=false;bell.swing=0;
+function startGame(){LivingWorld.reset();
+ $v('combo').classList.remove('on');tip8.textContent='';
+ deathFx=crystalBreakFx=null;respawnT=hitstop=flash=shake=0;
+ $v('routeTrack').querySelectorAll('i').forEach((e,i)=>e.style.left=[25,58,84][i]+'%');
+ guide166.until=0;guide166.sg=null;coach166.hidden=true;document.body.dataset.screen='play';begin16();mood=prevMood="calm";moodFade=1;moodT=0;scenes13={};chain13=[];events9=[];jump9=dash9=null;echoGift=echoHeld=false;voidCharge=0;paused=false;setPolishPauseIcon(false);document.body.classList.add('playing');document.body.classList.remove('paused');furthestX=0;routeDone=false;routeZoneLast='';lastRoute='';openingBell=null;openingEcho=false;bellDrift=0;renderCamY=0;camLead=0;document.getElementById('pauseMenu').classList.add('hidden');comboHits=0;comboT=0;bestCombo=0;deaths=0;hitsTaken=0;time=0;crystalShards=[];ghosts=[];orbs=[];deathMarks=[];shardCount=0;respawn={x:80,y:420};bossDefeated=false;shockwaves=[];meteors=[];meteorT=3;for(const cp of checkpoints){cp.on=false;cp.touch=0}bell.on=false;bell.swing=0;
  for(const c of crumbles){c.state='idle';c.t=0;c.y=c.oy;c.vy=0}
  for(const c of dashCrystals){c.taken=false;c.t=0}
  for(const sw of switches){sw.on=false;sw.pulse=0}
@@ -308,7 +310,7 @@ function startGame(){guide166.until=0;guide166.sg=null;coach166.hidden=true;docu
  const index=document.getElementById('trial10').selectedIndex;
  if(index){let [x,y]=[[80,420],[772,254],[1790,436],[3222,366],[3530,288],[5290,266],[7290,206],[8864,284],[9240,396]][index];respawn={x,y};for(let i=0;i<sites9.length;i++)if(sites9[i]<x)events9[i]=-12;
  if(index===3)enemies.find(e=>e.type==='hopper').x=3348}
- resetPlayer();mode='play';if(dojo)reset161();
+ resetPlayer();mode='play';if(dojo)reset161();if(inCity)City.initialize();
  document.getElementById('overlay').classList.add('hidden');document.getElementById('pauseBtn').style.display='block';updateHud()}
 
 // ---------- كريستالات الحماية: 3 محاولات بتلف حوالين فويد ----------
@@ -353,12 +355,12 @@ function updateRescue(dt){rescue.t+=dt;const t=rescue.t;
  else if(t<.78){P.x=rescue.toX;P.y=rescue.toY-58} // جوّه الشق بين البوابتين
  else{const pr=Math.min(1,(t-.78)/.42),e=1-Math.pow(1-pr,3),a=(1-e)*7.2; // يطلع دوّارًا فوق آخر منصة
   P.x=rescue.toX+Math.cos(a)*(1-e)*24;P.y=(rescue.toY-58)+e*52+Math.sin(a)*(1-e)*10;P.face=rescue.face}
- camX=lerp(camX,clamp(P.x-W*.42,0,LEVEL_W-W),1-Math.pow(.0005,dt));
+ camX=lerp(camX,clamp(P.x-W*.42,0,Math.max(0,(inCity?City.width:LEVEL_W)-W)),1-Math.pow(.0005,dt));
  if(t>=1.2){P.x=rescue.toX;P.y=rescue.toY-6;P.vx=0;P.vy=-90;P.face=rescue.face;rescue=null;
   shieldInvuln=Math.max(shieldInvuln,1.1);respawnT=.3;
   ring(P.x+17,P.y+17,'#67e8f9',66);burst(P.x+17,P.y+17,'#a5f3fc',18,230);
   beep(1040,.24,'triangle',.11,520);setMood('wow',.8)}}
-function die(manual){if(dojo){reset161();return}if(mode!=='play')return;deaths++;shake=11;flash=.28;hitstop=.06;vib(65);
+function die(manual){if(inCity)return City.retry();if(dojo){reset161();return}if(mode!=='play')return;deaths++;shake=11;flash=.28;hitstop=.06;vib(65);
  beep(340,.28,'sawtooth',.14,-260);beep(120,.3,'square',.1,-60,.03);
  const dx=Math.round(P.x),dy=Math.round(P.y);
  deathMarks.push({x:dx+17,y:dy+17,t:0,seed:dx*7+dy*13+deaths*101,gi:ghosts.length});
@@ -391,12 +393,12 @@ function setPaused(v){if(mode!=='play')return;clearButtons163();paused=v;documen
 function togglePause(){setPaused(!paused)}
 document.getElementById('pauseBtn').addEventListener('click',e=>{e.stopPropagation();togglePause()});
 document.getElementById('resumeBtn').addEventListener('click',()=>setPaused(false));
-document.getElementById('restartBtn').addEventListener('click',()=>{setPaused(false);startGame()});
-document.getElementById('quitBtn').addEventListener('click',()=>{setPaused(false);mode='menu';document.body.classList.remove('playing','paused');document.getElementById('pauseBtn').style.display='none';
+document.getElementById('restartBtn').addEventListener('click',()=>{setPaused(false);if(inCity)City.clear();startGame()});
+document.getElementById('quitBtn').addEventListener('click',()=>{setPaused(false);if(inCity)City.leave();mode='menu';document.body.classList.remove('playing','paused');document.getElementById('pauseBtn').style.display='none';
  const ov=document.getElementById('overlay');ov.classList.remove('hidden');
  ov.querySelector('h1').textContent='صدى الجرس';
  document.getElementById('playBtn').textContent='ابدأ الرحلة';show16('home')});
-addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();togglePause()}});
+addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Escape'||e.code==='KeyP')){e.preventDefault();togglePause()}});
 let furthestX=0,routeDone=false,lastRoute='';
 const uiIcon=(d,cls='')=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const gemD='<path d="m12 2 6 6-2 9-4 5-4-5-2-9zM6 8l6 4 6-4m-6 4v10"/>';
@@ -404,7 +406,7 @@ const starD='<path d="m12 2 2.4 7 7.6.5-6 4.6 2 7.5-6-4.5-6 4.5 2-7.5-6-4.6 7.6-
 const skullD='<path d="M7 18v-3a7.5 7.5 0 1 1 10 0v3H7zm2-6h1m4 0h1m-4 5v2m3-2v2"/>';
 const clockD='<circle cx="12" cy="12" r="8"/><path d="M12 7v6h4"/>';
 let routeZoneLast='',routeNotice=0;
-function updateRouteHud(){
+function updateRouteHud(){if(inCity)return City.progress();
  const along=clamp(P.x+17,0,goal.x);furthestX=Math.max(furthestX,along);
  const percent=routeDone?100:Math.min(99,Math.max(0,Math.floor((Math.max(97,along)-97)/(goal.x-97)*100)));
  const z=tr16(zoneSet[zoneAt(P.x+17)].n),key=percent+z;
@@ -494,7 +496,7 @@ function motion161(dt){ let axis=(keys['ArrowLeft']||keys['KeyA']?-1:0)+(keys['A
  // Short press / hold share a clean launch; releasing only cuts upward momentum.
  // Dash suspends vertical travel, spring launch ignores the button.
  const jumpSpeed=682,wallJumpSpeed=694,dashSpeed=820;
- const inGrav=overlap(P,gravWell);
+ const inGrav=!inCity&&overlap(P,gravWell);
  // A just-started ground dash may lift off if jump arrives one input frame later.
  if(P.groundDash163>0&&P.dash>0&&P.jbuf>0){
   P.jbuf=0;P.groundDash163=0;P.lift163=.075;P.ground=false;P.coyote=0;
@@ -509,7 +511,7 @@ function motion161(dt){ let axis=(keys['ArrowLeft']||keys['KeyA']?-1:0)+(keys['A
  else{if(axis!==0){const target=axis*max,turn=!P.ground&&P.vx!==0&&Math.sign(P.vx)!==Math.sign(axis);
    const rate=acc*(turn?1.55:1)*dt; // عكس الاتجاه في الهوا يستجيب فورًا بدل الإحساس البطيء
    P.vx=Math.abs(target-P.vx)<=rate?target:P.vx+Math.sign(target-P.vx)*rate;P.face=axis>0?1:-1}
-  else{const f=(P.ground?3200:240)*(overlap(P,current)?.06:1)*dt;P.vx=Math.abs(P.vx)<=f?0:P.vx-Math.sign(P.vx)*f}
+  else{const f=(P.ground?3200:240)*(!inCity&&overlap(P,current)?.06:1)*dt;P.vx=Math.abs(P.vx)<=f?0:P.vx-Math.sign(P.vx)*f}
   P.vy+=(P.vy>95?2460:Math.abs(P.vy)<95?1700:2100)*dt;
   if(inGrav){P.vy-=3400*dt;P.vy=Math.max(P.vy,-430);
    if(Math.random()<.85)particles.push({x:gravWell.x+Math.random()*gravWell.w,y:P.y+70+Math.random()*90,
@@ -529,13 +531,13 @@ function motion161(dt){ let axis=(keys['ArrowLeft']||keys['KeyA']?-1:0)+(keys['A
  else dashBuf=Math.max(0,dashBuf-dt);
  // When both inputs were buffered just before landing, keep dash through jump startup.
  if(P.defer16>0&&dashBuf>0)dashBuf=Math.max(dashBuf,P.defer16+.036);
- P.defer16=Math.max(0,(P.defer16||0)-dt);if(dashBuf>0&&!P.defer16&&P.dashCd<=0&&!P.dashSpent&&P.dash<=0){dashBuf=0;P.lift163=0;P.groundDash163=P.ground?.059:0;P.super16=voidCharge>=100;P.dash=P.super16?.219:.20;P.dashCd=.32;P.dashSpent=true;P.coyote=0;P.dashDir=axis!==0?Math.sign(axis):P.face;P.face=P.dashDir;P.vx=P.dashDir*dashSpeed;P.vy=0;
+ P.defer16=Math.max(0,(P.defer16||0)-dt);if(dashBuf>0&&!P.defer16&&P.dashCd<=0&&!P.dashSpent&&P.dash<=0){dashBuf=0;P.lift163=0;P.groundDash163=P.ground?.059:0;P.super16=voidCharge>=100;P.dash=P.super16?.219:.20;LivingWorld.event("wake",P.x+17,P.y+18);P.dashCd=.32;P.dashSpent=true;P.coyote=0;P.dashDir=axis!==0?Math.sign(axis):P.face;P.face=P.dashDir;P.vx=P.dashDir*dashSpeed;P.vy=0;
   if(P.super16){voidCharge=0;expelNova();earn16(3);updateHud()}else burst(P.x+17-P.face*22,P.y+17,'#c084fc',8,170); // طرد صغير مع كل داش
   beep(950,.15,'triangle',.12,-560);beep(1500,.1,'sine',.08,-700,.02);vib(28);ring(P.x+17,P.y+17,'#67e8f9',54);burst(P.x+17-P.face*16,P.y+17,'#67e8f9',16,240);P.squash=.7}
  if(atkQueued){atkQueued=false;atkBuf=.15}atkBuf=Math.max(0,atkBuf-dt);
  // hold على الأتاك: لا سيف ظاهر يطول؛ Void يغضب أكثر ويتشحن منكمشًا مرتجفًا متوهجًا،
  // والسيب يطلع السيف ويشوح تشويحة أكبر. لمسة سريعة = ضربة عادية
- if(atkBuf>0&&P.atkCd<=0&&!atkCharging){atkBuf=0;atkCharging=true;atkCharge=0;atkChargeFull=false;setMood('angry',.5,true)}
+ if((atkBuf>0||atkSources.size>0)&&P.atkCd<=0&&!atkCharging){atkBuf=0;atkCharging=true;atkCharge=0;atkChargeFull=false;setMood('angry',.5,true)}
  if(atkCharging){const prevCharge=atkCharge;atkCharge=Math.min(.7,atkCharge+dt);setMood('angry',.3,true);
   if(prevCharge<.16&&atkCharge>=.16)sound9('charge');if(prevCharge<.7&&atkCharge>=.7&&!atkChargeFull){atkChargeFull=true;beep(590,.32,"sine",.075,0);vib(16)} // سنة اهتزاز بسيطة لما الشحنة توصل لآخرها
   P.squash=lerp(P.squash,.3+atkCharge*.75,1-Math.pow(.00001,dt)); // انضغاط استعداد يزيد مع الشحن
@@ -549,7 +551,7 @@ function motion161(dt){ let axis=(keys['ArrowLeft']||keys['KeyA']?-1:0)+(keys['A
     updateHud();burst(P.x+17,P.y+17,'#99fff9',20,163);sound9('flight',.22)
    }
    if(P.dash<=0){if(P.ground&&P.vy>=0)P.vx+=P.face*(150+pow*190);else P.vx=clamp(P.vx+P.face*(95+pow*190),-max,max);}P.squash=.55+pow*.4;vib(pow>.35?[24,26,40]:16);
-   if(pow>=.35){shake=Math.max(shake,6);flash=Math.max(flash,.16);/* لا دايرة ذهبية حول فويد عند سيب الشحنة: الوميض على النصل والشق نفسه */
+   if(pow>=.35){LivingWorld.event("flash",P.x+17+P.face*40,P.y+18);shake=Math.max(shake,6);flash=Math.max(flash,.16);/* لا دايرة ذهبية حول فويد عند سيب الشحنة: الوميض على النصل والشق نفسه */
     floater(P.x+17+P.face*44,P.y-30,'⚔️ ضربة مشحونة!','#fde68a')}
    burst(P.x+17+P.face*(30+pow*46),P.y+17,'#a5f3fc',10+pow*22,230+pow*220);
    if(pow>=.35){const sd=P.atkCombo===1?-1:1;rifts.push({x:P.x+17+P.face*(54+pow*42),y:P.y+17+sd*8,face:P.face,t:0,combo:P.atkCombo,slashDir:sd,pow,life:2,seed:Math.random()*9})} // الشق للمشحونة بس، ثابت في مكان تصادم الضربة لا يتحرك، يقعد ثانيتين ويقفل بنعومة
@@ -561,7 +563,7 @@ function motion161(dt){ let axis=(keys['ArrowLeft']||keys['KeyA']?-1:0)+(keys['A
     particles.push({x:P.x+17+P.face*Math.cos(a)*rr,y:P.y+17+Math.sin(a)*rr*.8,vx:P.face*(120+pow*220),vy:(P.atkCombo===1?-1:1)*90,life:.2+Math.random()*.18,t:0,color:i%3?'#a5f3fc':'#fde68a',r:1+Math.random()*1.3})}
    atkCharge=0;atkChargeFull=false}}
 return axis}
-function update(dt){if(dojo)return dojoUpdate(dt);time+=dt;openBellFx(dt);shieldInvuln=Math.max(0,shieldInvuln-dt);
+function update(dt){if(inCity)return City.step(dt);if(dojo)return dojoUpdate(dt);time+=dt;openBellFx(dt);shieldInvuln=Math.max(0,shieldInvuln-dt);
  // لافتة الإرشاد تتعلم مرة واحدة: لو بانت قريبة كفاية أو عدّيت مكانها، تختفي للأبد
 guide166();
  if(rescue){updateRescue(dt);return}const tt='⏱ '+time.toFixed(1);
@@ -594,7 +596,7 @@ guide166();
    floater(plate.x+32,plate.y-36,'🔓 اللوحة اشتغلت… الباب بيفتح!','#a5f3fc');beep(760,.3,'triangle',.13,420)}}
  const axis=motion161(dt);
  if(P.atk>0){const reach=66+atkPow*112,hit={x:P.face>0?P.x+14:P.x+14-reach,y:P.y-18-atkPow*26,w:reach,h:70+atkPow*54};
-  if(openingBell===null&&overlap(hit,{x:224,y:368,w:72,h:96})){openingBell=time;earn16(0);beep(248,.65,'sine',.14);beep(496,.40,'triangle',.057);burst(260,419,'#ffd298',17,146);ring(260,419,'#f0bc85',68);shake=Math.max(shake,3)}
+  if(openingBell===null&&overlap(hit,{x:224,y:368,w:72,h:96})){openingBell=time;LivingWorld.event("bell",260,337);earn16(0);beep(248,.65,'sine',.14);beep(496,.40,'triangle',.057);burst(260,419,'#ffd298',17,146);ring(260,419,'#f0bc85',68);shake=Math.max(shake,3)}
   for(const e of enemies)if(e.alive&&e.hitBy!==P.atkId&&overlap(hit,{x:e.x+3,y:e.y+3,w:e.w-6,h:e.h-6})){
    e.hitBy=P.atkId;
    if(e.type==='boss'){
@@ -925,15 +927,15 @@ function updateEyes(dt,t){let tx=P.face*3.5,ty=clamp(P.vy*.003,-1.6,1.6),best=1e
    if(d<range&&d<best){best=d;tx=clamp((x-cx)*.03,-3.6,3.6);ty=clamp((y-cy)*.03,-3.2,3.2)}};
   for(const o of orbs)if(!o.reflected)look(o.x,o.y,265);
   if(best===1e9)for(const e of enemies)if(e.alive)look(e.x+e.w/2,e.y+e.h/2,235);
-  if(best===1e9)for(const sw of saws)look(sw.x,sw.y,215);
-   if(best===1e9)for(const sp of spikes)look(clamp(cx,sp.x,sp.x+sp.w),sp.y,165)}
+  if(!inCity&&best===1e9)for(const sw of saws)look(sw.x,sw.y,215);
+   if(!inCity&&best===1e9)for(const sp of spikes)look(clamp(cx,sp.x,sp.x+sp.w),sp.y,165)}
    if(best!==1e9){tx=lerp(P.face*3.5,tx,.62);ty*=.75}}
  else{tx=Math.sin(t*.7)*3.4;ty=Math.sin(t*1.1)*1.4}
  const k=1-Math.pow(.0005,dt);P.eyeX=lerp(P.eyeX,tx,k);P.eyeY=lerp(P.eyeY,ty,k);
  if(P.blinkPh>0){P.blinkPh-=dt;const pr=1-Math.max(0,P.blinkPh)/.24;
   P.blink=pr<.5?1-pr*1.8:.1+(pr-.5)*1.8}
  else{P.blink=1;P.blinkT-=dt;if(P.blinkT<=0){P.blinkPh=.24;P.blinkT=2.2+Math.random()*2.4}}}
-function updateFx(dt){updateEyes(dt,performance.now()/1000);
+function updateFx(dt){LivingWorld.step(dt);updateEyes(dt,performance.now()/1000);
  if(deathFx){deathFx.t+=dt;if(deathFx.t>.95)deathFx=null} if(crystalBreakFx){crystalBreakFx.t+=dt;if(crystalBreakFx.t>.85)crystalBreakFx=null} respawnT=Math.max(0,respawnT-dt);happyT=Math.max(0,happyT-dt);moodT=Math.max(0,moodT-dt);moodFade=Math.min(1,moodFade+dt*2.6);if(moodT<=0&&mood!=='calm')setMood('calm',0);
  if(mode==='play'){expelT-=dt;if(expelT<=0){expelT=2.4+Math.random()*1.4;
   for(let i=0;i<5;i++){const a=Math.random()*6.28;particles.push({x:P.x+17+Math.cos(a)*20,y:P.y+20+Math.sin(a)*7,vx:Math.cos(a)*95,vy:Math.sin(a)*55-24,life:.7,t:0,color:i%2?'#c084fc':'#a5f3fc',r:1.8})}}}
@@ -972,3 +974,8 @@ function guide166(){
  coach166.textContent=(ok?'✓  ':'◆  ')+tr16(sg.t);coach166.style.color=ok?'#8affca':'#fff1ce';
  if(ok){learnSign(sg.k);guide166.until=time+.88}
 }
+
+function suspend17(){if(mode==='play'&&!paused){if(inCity)City.save();setPaused(true)}}
+addEventListener('blur',suspend17);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend17()});
+addEventListener('pagehide',()=>{if(inCity)City.save()});
