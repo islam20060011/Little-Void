@@ -75,7 +75,7 @@ function show16(key,i=0){
  let out='';
  if(key==='home'){
  out='<section class="home16"><div class="word16" aria-label="Little Void"><small>LITTLE</small><span class="brand16"><span class="metal16">V</span><i class="eclipse16" aria-hidden="true"></i><span class="metal16">ID</span></span></div><div class="rune16">'+L('صدى الجرس','Echo of the Bell')+'</div>'+
- ['new','map','ach','settings','practice'].map((v,k)=>bt(v,jewel161(menuS16[k])+L(['لعبة جديدة','خريطة العوالم','الإنجازات','الإعدادات','تدريب'][k],['New Game','World Map','Achievements','Settings','Practice'][k]),'menu16')).join('')+'</section><div class="bottom16"><span>V16.7　'+(storeOK?'':'SESSION ONLY')+'</span><span>'+L('الأسهم للتنقّل　·　Enter / A للتأكيد','Arrows to navigate　·　Enter / A to select')+'</span></div>'
+ ['new','map','ach','settings','practice'].map((v,k)=>bt(v,jewel161(menuS16[k])+L(['لعبة جديدة','خريطة العوالم','الإنجازات','الإعدادات','تدريب'][k],['New Game','World Map','Achievements','Settings','Practice'][k]),'menu16')).join('')+'</section><div class="bottom16"><span>V16.8　'+(storeOK?'':'SESSION ONLY')+'</span><span>'+L('الأسهم للتنقّل　·　Enter / A للتأكيد','Arrows to navigate　·　Enter / A to select')+'</span></div>'
  }else if(key==='map'){
  out=sheet('01　/　06',L('خريطة العوالم','World Map'),'<div class="atlas16"><svg class="orbit" viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M90 220 C170 220 166 100 254 100 S340 220 417 220 S500 100 581 100 S660 220 745 220 S820 100 909 100" fill="none" stroke="#fdd593" stroke-width="1.8" stroke-dasharray="4 6"/></svg>'+stages16.map((a,k)=>bt('node'+k,'<span class="seal16"><canvas class="vista" width="180" height="180"></canvas>'+sig16(k)+(k?'<canvas class="padlock" width="128" height="128"></canvas>':'')+'</span><b>'+a[+en16]+'</b>'+(!k&&record16.tries?stars16(record16.stars):''),'node16 '+(k?'locked16':'open16'))).join('')+'</div><div id="mapText16" aria-live="polite"></div><div class="dim16" id="task16"></div>'+row(bt('node0',L('ابدأ المرحلة الأولى','Play Stage 1'))+back))
  }else if(key==='ach'){
@@ -233,7 +233,7 @@ function sky161(w,h,t){
  if(ledge>area*.82)ledge=area*.82;
  return [x,ledge-ss*24,ss,ledge]
 }
-// V16.7 interaction: animation state uses elapsed time; it never deforms the body.
+// V16.8 interaction: animation state uses elapsed time; it never deforms the body.
 let menuHero162={x:0,y:0,heat:0,phase:0,face:1,follow:1,emotion:'calm',old:'calm',blend:1,last:0};
 let smoke162;
 function smokeCloud162(){
@@ -290,7 +290,7 @@ function title16(t){
  let react=s.heat>.13?'angry':turning&&e>.04?'wow':spark==='tap'&&e>.04?'happy':spark==='up'&&e>.04?'wow':spark==='down'&&e>.04?'angry':focus16==='ach'?'happy':focus16==='practice'?'wow':age>14?'sad':'calm';
  if(react!==s.emotion){s.old=s.emotion;s.emotion=react;s.blend=0}
  s.blend=Math.min(1,s.blend+dt*6);const blend=s.blend*s.blend*(3-2*s.blend);
- const bob=gustReduced?0:Math.sin(t*2.3)*1.4;
+ const bob=0;
  starPos=[(x+s.x*ss)*viewW/w,(y+(s.y+bob)*ss)*viewH/h,ss*37*viewH/h];
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.translate(x,y);ctx.scale(ss,ss);penumbra12(s.x,24,35,4,.80);
  ctx.translate(s.x,s.y+bob);
@@ -299,8 +299,7 @@ function title16(t){
  if(s.phase>.018&&!gustReduced){let cloud=smokeCloud162();ctx.save();ctx.globalAlpha=s.phase;ctx.rotate((s.face<0?-1:1)*t*.7);ctx.drawImage(cloud,-39-s.phase*11,-38-s.phase*10,78+s.phase*22,76+s.phase*20);if(quality<2){ctx.rotate(-t*1.36);ctx.globalAlpha=s.phase*.52;ctx.drawImage(cloud,-28,-30,56,60)}ctx.restore()}
  drawV5Horizon(0,0,visibility,t,false,s.heat);
  ctx.save();ctx.globalAlpha=visibility;
- if(newVoid.naturalWidth)ctx.drawImage(newVoid,-24,-24,48,48);
- else{ctx.fillStyle='#07050f';ctx.beginPath();ctx.arc(0,0,23,0,7);ctx.fill()}
+ VoidArt.body(ctx,0,0,newVoid);
  ctx.restore();
  const ex=clamp((mouse16[0]-(starPos[0]/viewW))*12+(turning?s.face*1.8:0),-4,4),ey=clamp((mouse16[1]-(starPos[1]/viewH))*8,-3,3);
  look16[0]+=(ex-look16[0])*ease;look16[1]+=(ey-look16[1])*ease;

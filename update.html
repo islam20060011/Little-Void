@@ -1,0 +1,35 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Little Void · V16.8</title>
+<style>body{background:radial-gradient(circle at 50% 0%,#233660,#080c22 65%);color:#fff5dc;min-height:96vh;margin:0;display:grid;place-items:center;text-align:center;font:18px/1.8 system-ui}main{padding:24px;max-width:600px}img{border-radius:25%}h1{color:#ffd591}a,button{display:inline-block;margin:8px;padding:10px 24px;border-radius:40px;background:#ffe2aa;color:#13223b;font:inherit;text-decoration:none;border:none;cursor:pointer}p{overflow-wrap:anywhere;white-space:pre-line}a[hidden],button[hidden]{display:none}</style>
+<main><img src="icons/void-192.png" width="100"><h1 dir="ltr">Little Void · V16.8</h1><p>بفحص ملفات اللعبة المنشورة…</p><button hidden onclick="location.reload()">إعادة المحاولة</button><a hidden href="./index.html?v=168">افتح اللعبة</a></main>
+<script>async function digest(bytes,file){
+ if(!file.endsWith('.webp'))bytes=new TextEncoder().encode(new TextDecoder().decode(bytes).replaceAll('\r\n','\n'));
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+}
+
+(async()=>{
+const note=document.querySelector('p'),button=document.querySelector('button');
+try{
+if(!isSecureContext||!navigator.serviceWorker)throw Error('افتح الصفحة من رابط GitHub Pages باستخدام HTTPS');
+let response=await fetch('sw.js?check='+Date.now(),{cache:'no-store'}),text=await response.text();
+if(!text.includes("CACHE=VERSION+'orbit168'"))throw Error('ملف sw.js الجديد لسه ما ظهرش على الموقع.');
+const checks=JSON.parse(text.split('const checks=')[1].split(';')[0]);
+let bad=[];
+await Promise.all(Object.entries(checks).map(async([file,hash])=>{
+ try{let r=await fetch(file+'?v=168',{cache:'no-store'});
+ const bytes=new Uint8Array(await r.arrayBuffer());
+ if(!r.ok||await digest(bytes,file)!==hash)bad.push(file)}catch{bad.push(file)}
+}));
+if(bad.length)throw Error('ملفات ناقصة أو مختلفة عن التحديث. راجع المسارات دي على GitHub بعد اكتمال النشر\n'+bad.join('\n'));
+note.textContent='الملفات سليمة. جاري تفعيل النسخة وحفظها للجهاز…';
+const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();
+let verified=false;
+for(let i=0;i<90&&!verified;i++){
+ const worker=reg.active;
+ if(worker){let channel=new MessageChannel();channel.port1.onmessage=e=>{verified=e.data==='orbit168'};worker.postMessage('version',[channel.port2])}
+ await new Promise(r=>setTimeout(r,500))
+}
+if(!verified)throw Error('تعذّر تأكيد التفعيل. تأكد من وجود ملفات اللعبة الأصلية ومساحة على الجهاز وأعد المحاولة.');
+note.textContent='تم التحقق من ملفات التحديث وتفعيل V16.8. اقفل أي تبويب قديم للعبة وافتحها من هنا.';document.querySelector('a').hidden=false;
+}catch(e){note.textContent=e.message;button.hidden=false}
+})();
+</script></html>

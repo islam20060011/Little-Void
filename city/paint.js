@@ -38,14 +38,14 @@ function manta(){
  glow(0,23,50,phase===2?'#bd5fff99':'#ffb94c66');c.restore()
 }
 function hero(x,y){
- let q=down('g')?1:0,yy=y+Math.sin(t*3)*1.4;
+ let q=down('g')?1:0,yy=y;
  if(p.dash)for(let i=1;i<6;i++)glow(x-p.face*i*18,y,31,'#68ffff73');
  glow(x,y,56,q?'#ffa02cbd':'#53e8ff8d');
  if(q)for(let i=0;i<18;i++){
  let r=147-((t*131+i*41)%121),a=i*2.4+t;glow(x+r*Math.cos(a),y+r*Math.sin(a),6,'#ffdf95')
  }
  VoidArt.orbit(c,x,yy,1,t,false,q);
- if(art[0].naturalWidth)c.drawImage(art[0],x-24,yy-24,48,48);
+ VoidArt.body(c,x,yy,art[0]);
  VoidArt.eyes(c,x+2*p.face,yy,blade>0||q?'angry':'calm',1-.92*Math.pow(Math.max(0,Math.cos(t*1.6+2)),180),1,q);
  VoidArt.orbit(c,x,yy,1,t,true,q);
  if(blade>0){c.save();c.translate(x,y);c.scale(p.face,1);c.rotate(.65-blade*6);c.beginPath();c.moveTo(14,-49);c.quadraticCurveTo(121,-8,30,56);c.quadraticCurveTo(97,-2,14,-49);c.fillStyle='#fff1ad';c.shadowColor='#ffa445';c.shadowBlur=12;c.fill();c.restore()}

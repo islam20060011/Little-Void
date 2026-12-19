@@ -11,8 +11,8 @@
  async function register(){
   try{
    const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-   if(reg.active)ready();else status('جاري حفظ اللعبة على الجهاز…','Saving game for offline play…');
-   const check=()=>{const sw=reg.installing;if(!sw)return;sw.addEventListener('statechange',()=>{if(sw.state==='redundant'&&!reg.active)fail();if(sw.state==='installed'&&reg.active)status('تحديث جاهز بعد إغلاق اللعبة وإعادة فتحها','Reopen after closing all game tabs to update',true)})};
+   if(reg.active)reg.update().catch(()=>{});else status('جاري حفظ اللعبة على الجهاز…','Saving game for offline play…');
+   const check=()=>{const sw=reg.installing;if(!sw)return;sw.addEventListener('statechange',()=>{if(sw.state==='redundant')fail();if(sw.state==='installed'&&reg.active)status('تحديث جاهز • أعد فتح اللعبة','Reopen the game to update',true)})};
    check();reg.addEventListener('updatefound',check);await navigator.serviceWorker.ready;ready()
   }catch{fail()}
  }

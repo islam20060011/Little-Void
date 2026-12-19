@@ -857,13 +857,6 @@ function drawV6Ambient(x,y){
  });
  ctx.drawImage(v6AmbientPlate,x-70,y-70);
 }
-// V16.4: precomputed corona and foreground gas, shared across menu, player and ghosts.
-v6Discs=[[asset163('assets/horizon-1.webp'),asset163('assets/horizon-2.webp')],[asset163('assets/horizon-3.webp'),asset163('assets/horizon-4.webp')]];
-const playDiscs163=v6Discs.map(pair=>pair.map(img=>{
- const mini=document.createElement('canvas');mini.width=198;mini.height=138;
- const bake=()=>{if(img.naturalWidth){const g=mini.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,198,138);mini.ready163=true}};
- if(img.naturalWidth)bake();else img.addEventListener('load',bake,{once:true});return mini
-}));
 function drawV5Horizon(cx,cy,a,t,front,charge){
  VoidArt.orbit(ctx,cx,cy,a,gustReduced?0:t,front,charge)
 }
@@ -1443,7 +1436,7 @@ function drawEyes(cx,cy,ex,ey,bl,alpha,t,live){
   return[ew,im&&im.naturalWidth?ew*im.naturalHeight/im.naturalWidth:14]};
  const f=live?moodFade:1,sm=f*f*(3-2*f); // smoothstep
  const drawOne=(m,a,ew,eh,sq)=>{const im=eyeSprites[key(m)];
-  if(!im||!im.complete||!im.naturalWidth||a<=0.003)return;
+  if(a<=0.003)return;
   ctx.save();ctx.translate(cx+ex,cy+1+ey);
   ctx.scale(1,Math.max(.1,sq)*(m==='calm'||m==='wow'?Math.max(.08,bl):1));
   VoidArt.eyes(ctx,0,0,m,1,alpha*a);ctx.restore()};
@@ -1521,23 +1514,17 @@ function drawVoid(x,y,face,alpha,t,scaleMul=1,live=false){
  if(live){motion9();field8(t)}if(live)drawV6Ambient(x+17,y+14);
  const floatY=live?(P.ground?-3.2+Math.sin(t*2.7)*1.1:-1.2):0; // طفو خفيف فوق الأرض
  ctx.save();ctx.globalAlpha=alpha;
- const trem=live&&atkCharging?(Math.random()-.5)*(1+atkCharge*5):0; // ارتجاف غضب أثناء الشحن
- ctx.translate(x+17+trem,y+34+floatY+(live&&atkCharging?(Math.random()-.5)*atkCharge*3:0)); // مرساة عند الرجلين
+ ctx.translate(x+17,y+34+floatY);
  let sx=scaleMul,sy=scaleMul,rot=0;
  if(live&&shieldInvuln>0&&!rescue&&Math.floor(t*13)%2===0)alpha*=.62; // وميض حماية لحظية
  if(live&&rescue){const rt=rescue.t;const rs=rt<.58?1-(rt/.58)*.86:rt<.78?.02:.14+((rt-.78)/.42)*.86;sx*=rs;sy*=rs;rot+=(rt<.58?rt*7:-(1.2-rt)*6)} // ينكمش دوّارًا جوّه البوابة ويطلع منها
- if(live){const stretch=clamp(Math.abs(P.vy)/1500,0,.24)*(P.ground?0:1);
-  sy*=1+stretch-P.squash*.17;sx*=1-stretch*.55+P.squash*.15;
-  rot=clamp(P.vx*.00034,-.17,.17)+(P.atk>0?P.face*(1-P.atk/P.atkDur)*.26:0)+(P.dash>0?P.face*.14:0)}
- ctx.scale(face*sx,sy);ctx.rotate(rot);
+ ctx.scale(sx,sy);ctx.rotate(rot);
  const cx=0,cy=-31; // مركز الجسم
  if(!live)drawGems(cx,cy,alpha,t,false,live);          // جواهر ورا الجسم تختفي الناحية التانية
  if(live)drawShieldCrystals(cx,cy,alpha,t,false); // كريستالات الحماية ورا الجسم
  drawHorizon(cx,cy,alpha,t,false,live&&atkCharging?atkCharge/.7:0); // النصف الخلفي + توهج شحنة دهبي على الحلقة
- if(newVoid.complete&&newVoid.naturalWidth)ctx.drawImage(newVoid,cx-24,cy-24,48,48);
- else if(bodySprite.complete&&bodySprite.naturalWidth)ctx.drawImage(bodySprite,cx-23,cy-25,46,51);
- else{ctx.fillStyle='#12071f';ctx.beginPath();ctx.arc(cx,cy,23,0,6.29);ctx.fill()}
- const ex=live?P.eyeX*face:0,ey=live?P.eyeY:0,bl=live?P.blink:1;
+ VoidArt.body(ctx,cx,cy,newVoid);
+ const ex=live?P.eyeX:0,ey=live?P.eyeY:0,bl=live?P.blink:1;
  drawEyes(cx,cy,ex,ey,bl,alpha,t,live);
  drawHorizon(cx,cy,alpha,t,true,live&&atkCharging?atkCharge/.7:0);  // النصف الأمامي + توهج شحنة دهبي على الحلقة
  if(!live)drawGems(cx,cy,alpha,t,true,live);           // جواهر ناحيتنا ظاهرة قدام الجسم
