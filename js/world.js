@@ -865,27 +865,7 @@ const playDiscs163=v6Discs.map(pair=>pair.map(img=>{
  if(img.naturalWidth)bake();else img.addEventListener('load',bake,{once:true});return mini
 }));
 function drawV5Horizon(cx,cy,a,t,front,charge){
- const tex=hub.hidden&&scale<1.65&&playDiscs163[0][0].ready163&&playDiscs163[0][1].ready163&&playDiscs163[1][0].ready163&&playDiscs163[1][1].ready163?playDiscs163:v6Discs;
-
- const v=clamp(charge,0,1),j=front?1:0,s=gustReduced?0:Math.sin(t*1.35);
- ctx.save();ctx.translate(cx,cy+1);const spin=drawV5Horizon;
- if(!front){spin.a=(spin.a||0)+Math.min(.05,Math.max(0,t-(spin.last??t)))*(.48+v*5);spin.last=t}
- let theta=gustReduced?0:spin.a||0;
- ctx.rotate(-.165+Math.sin(theta)*(.13+.18*v));
- ctx.scale(1+.10*v,1+.07*v+s*.018);
- if(v<.995&&v6Discs[0][j].naturalWidth){ctx.globalAlpha=a*(1-v);ctx.drawImage(tex[0][j],-66,-46,132,92)}
- if(v>.005&&v6Discs[1][j].naturalWidth){ctx.globalAlpha=a*v;ctx.drawImage(tex[1][j],-66,-46,132,92)}
- // An orbiting caustic travels through the gas; the physical disc never flips with the face.
- if(!gustReduced){for(let n=0;n<13;n++){let b=theta+n*2.399,d=Math.sin(b);
- if((d>0)!==front)continue;
- ctx.globalAlpha=a*(.46+.4*v);ctx.strokeStyle=v>.4?'#ffda83':'#92faff';ctx.lineWidth=1.2+n%3*.48;ctx.beginPath();ctx.ellipse(0,4,34+n%5*2,12+n%4,0,b,b+.13+n%3*.08);ctx.stroke()}
- let a0=theta*2,depth=Math.sin(a0);
-  if((depth>=0)===front){
-   let light=glint162(v>.35);ctx.globalAlpha=a*(.33+.27*Math.abs(depth));
-   ctx.drawImage(light,Math.cos(a0)*36-8,4.8+depth*15-8,16,16);
-  }
- }
- ctx.restore();
+ VoidArt.orbit(ctx,cx,cy,a,gustReduced?0:t,front,charge)
 }
 const glints162=[];
 function glint162(hot){
@@ -1445,18 +1425,8 @@ function v7HeldEyeArt(amount,now,previous){
  return ['angry','wow',v7EyeEase(amount,.555,.695)];
 }
 function v7DrawHeldEyes(cx,cy,ex,ey,alpha,amount){
- const [from,to,p]=v7HeldEyeArt(amount,mood,prevMood);
- const a=v7GoldEyes[from],b=v7GoldEyes[to];
- if(!a?.complete||!b?.complete||!a.naturalWidth||!b.naturalWidth)return 0;
  const holdAlpha=v7EyeEase(amount,.022,.105);
- if(holdAlpha<=0)return 0;
- const w=39.6,h=w*130/244;
- ctx.save();ctx.translate(cx+ex,cy+1+ey);
- // Both images align on the iris centres. Transparent original halos layer
- // naturally, without changing the black body or the shield pieces.
- if(p<.998){ctx.globalAlpha=alpha*holdAlpha*(1-p);ctx.drawImage(a,-w/2,-h/2,w,h);}
- if(p>.002){ctx.globalAlpha=alpha*holdAlpha*p;ctx.drawImage(b,-w/2,-h/2,w,h);}
- ctx.restore();
+ VoidArt.eyes(ctx,cx+ex,cy+1+ey,'angry',1,alpha*holdAlpha,1);
  return holdAlpha;
 }
 
@@ -1476,7 +1446,7 @@ function drawEyes(cx,cy,ex,ey,bl,alpha,t,live){
   if(!im||!im.complete||!im.naturalWidth||a<=0.003)return;
   ctx.save();ctx.translate(cx+ex,cy+1+ey);
   ctx.scale(1,Math.max(.1,sq)*(m==='calm'||m==='wow'?Math.max(.08,bl):1));
-  ctx.globalAlpha=alpha*a;ctx.drawImage(im,-ew/2,-eh/2,ew,eh);ctx.restore()};
+  VoidArt.eyes(ctx,0,0,m,1,alpha*a);ctx.restore()};
  if(live&&f<1){const[aw,ah]=dims(prevMood),[bw,bh]=dims(mood);
   const ew=lerp(aw,bw,sm),eh=lerp(ah,bh,sm),sq=1-.22*Math.sin(Math.PI*f);
   drawOne(prevMood,1-sm,ew,eh,sq);drawOne(mood,sm,ew,eh,sq)}
